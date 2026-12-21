@@ -136,7 +136,7 @@ export default function ReceiptPreview() {
       <style>{`
         @page { size: ${w}mm ${h}mm; margin: 0; }
         @media print {
-          .min-h-full { min-height: 0 !important; }
+          .min-h-full { min-height: 0 !important; background: #fff !important; }
           .print-wrap { padding: 0 !important; }
           .receipt-paper { min-height: ${h}mm !important; }
         }
