@@ -62,6 +62,12 @@ export default function ReceiptTemplate({
     .map((s) => s.trim())
     .filter(Boolean);
 
+  // Footer prints the full company name as on the original
+  // ("…ट्रांसपोर्ट कंपनी"), while the heading uses the short "…कं."
+  const footerCo = /कं\.$/.test(settings.business_name.trim())
+    ? settings.business_name.trim().replace(/कं\.$/, 'कंपनी')
+    : settings.business_name;
+
   return (
     <div
       className={`receipt-paper ticket${overlay ? ' overlay-mode' : ''}`}
@@ -272,8 +278,8 @@ export default function ReceiptTemplate({
             गवाह <span className="ft-rule" />
           </span>
           <span className="ft-item">
-            <span className="fx-block">बाकी :</span>{' '}
-            <b className="ft-co">{settings.business_name}</b>
+            <span className="fx-block">वास्ते :</span>{' '}
+            <b className="ft-co">{footerCo}</b>
           </span>
         </div>
 
