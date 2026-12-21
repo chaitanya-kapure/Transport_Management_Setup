@@ -69,15 +69,40 @@ non-zero if any problem was recorded.
 
 ## 4. Receipt verification (highest-priority requirement)
 
-- Seeded realistic demo data (long party name/address, multi-line remarks, advance +
-  partial payment) into the real application database.
-- Captured `#/receipt/1` as **PNG** and as **PDF** (`printToPDF` at the configured
-  210×148 mm paper) and inspected both visually.
-- **Verified:** letterhead (name/address/contact), `LORRY RECEIPT` heading band with
-  receipt no. + date, route/truck/driver/party/goods detail tables, amounts table
-  (Freight → Total Payable → Advance → Balance, right-aligned), amount in words, payment
-  status + office commission row, footer with signatory block — all inside the paper
-  margins with no overflow or overlap, including the long name/address case.
+The receipt is an **exact replica of the client's photographed original ticket**
+(महाराष्ट्र हरियाणा ट्रांसपोर्ट कं.) — verified against the supplied photograph:
+
+- **Fixed content** transcribed from the photo and hard-coded exactly (original spellings
+  preserved): religious line, court line, Hindi/English company names, pill tagline,
+  address band, `L/W/No.` box, table headers (माल की जात · दाग · वजन · रेट · टोटल ·
+  एडवांस), किराया rows (भाड़ा · बीमा · मंडी खर्च · फोम पत्र · blank · एडवांस · टोटल),
+  Pan/TO PAY band, footer (मालिक की सही · गवाह · बाकी), vertical printer mark,
+  diagonal watermark, `लुज केला` art. Ganesha/truck/flower images were cropped from the
+  client's own photo (`src/assets/*.png`).
+- **Variable fields** are the only inputs: date, truck no., sender, receiver, from/to,
+  owner/driver mobiles, goods type/marks/weight/rate, भाड़ा/बीमा/मंडी खर्च/फोम पत्र,
+  advance, receipt no. (auto).
+- **Mode A screenshot** (`SMOKE_NAV='#/receipt/1'`) inspected side-by-side with the
+  photograph: letterhead colours/layout, boxed DD/MM/YYYY date, form rows, green goods
+  headers, pink table tint, watermark, किराया box, yellow Pan band + red TO PAY
+  (amount left-aligned after the cell), footer — matched; zero-charge rows print blank,
+  money prints plain with `/-` (e.g. `72120/-`), exactly like the original.
+- **Mode B (pre-printed stationery) screenshot:** all fixed text, borders, backgrounds,
+  headers and artwork hidden; **only values print**, at the same positions, shifted by the
+  configured X/Y offset. Verified with offset 2 mm/1 mm applied.
+- **PDF verification (both modes):** `printToPDF` output inspected structurally
+  (`scripts/pdf-inspect.cjs`) and visually (`scripts/pdf-shot.cjs`):
+  - Mode A → **1 page**, MediaBox 595.9×420 pt = 210×148 mm, 820 text operators (full
+    ticket), Devanagari matras render correctly — no clipping/overlap.
+  - Mode B → **1 page**, 95 text operators (values only), white background.
+  - A **blank-first-page bug** was found and fixed during this round: the preview
+    wrapper's padding pushed the (unbreakable, flex) ticket onto page 2. The print CSS
+    now sizes the ticket to exactly one page — regression covered by the PDF page-count
+    check in both modes.
+- **Reprint/search:** old receipts reopen from **All Bookings** by receipt no./party/truck
+  and print/PDF identically (data unchanged, schema migrated in place).
+- **Not verified:** physical printer output (no printer attached in this environment) —
+  alignment on real paper must be confirmed by the user via `/print-test` calibration.
 
 ### Print unit correctness (empirical, Electron v34.5.8)
 
