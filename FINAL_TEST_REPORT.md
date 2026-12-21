@@ -176,17 +176,19 @@ Pipeline: `npm run dist` = typecheck → test → build → native-module prep �
    environment. Screen, print preview and PDF are verified; paper alignment (especially
    Mode B on pre-printed stock) must be confirmed by the user with the `/print-test`
    calibration page and the Settings offsets.
-2. **Code signing:** the installer is unsigned (no certificate available) — SmartScreen
+3. **Code signing:** the installer is unsigned (no certificate available) — SmartScreen
    shows a warning on first run; expected for in-house distribution.
-3. **Excel export:** reports export to CSV (opens in Excel); no `.xlsx` writer is bundled
+4. **Excel export:** reports export to CSV (opens in Excel); no `.xlsx` writer is bundled
    (free-library constraint, CSV chosen deliberately).
-4. **No application password lock** — optional in the spec; local DB + OS user profile
+5. **No application password lock** — optional in the spec; local DB + OS user profile
    provide the protection. Can be added later without schema changes.
-5. **Windows XP not supported** (per requirements); x64 only.
+6. **Windows XP not supported** (per requirements); x64 only.
 
 ## 9. Conclusion
 
 All required functional gates pass: database, bookings, parties, fleet, payments, reports,
 backup/restore, settings, receipt generation and print/PDF pipeline are implemented,
-typechecked, unit-tested (33/33), smoke-tested on every route and visually verified. The
-application builds into a Windows installer and runs fully offline.
+typechecked, unit-tested (35/35), smoke-tested on every route and visually verified —
+including the original-ticket replica in both print modes (Mode A complete / Mode B
+pre-printed stationery) with single-page PDF output. The application builds into a
+Windows installer and runs fully offline.
