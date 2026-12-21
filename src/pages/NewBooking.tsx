@@ -418,42 +418,8 @@ export default function NewBooking() {
           </Field>
         </Section>
 
-        {/* 2. Party */}
-        <Section title="Party">
-          <Field label="Party Name" required error={errors.party_name} hint="Pick an existing party or type a new one">
-            <Input
-              list="dl-parties"
-              value={form.party_name}
-              onChange={(e) => onPartyChange(e.target.value)}
-              placeholder="Start typing or choose from list"
-              autoComplete="off"
-            />
-            <datalist id="dl-parties">
-              {parties.map((p) => (
-                <option key={p.id} value={p.name} />
-              ))}
-            </datalist>
-          </Field>
-          <Field label="Party Mobile" error={errors.party_mobile}>
-            <Input
-              type="tel"
-              inputMode="tel"
-              value={form.party_mobile}
-              onChange={(e) => update({ party_mobile: e.target.value })}
-              placeholder="9876543210"
-            />
-          </Field>
-          <Field label="Party Address" className="md:col-span-2">
-            <Textarea
-              value={form.party_address}
-              onChange={(e) => update({ party_address: e.target.value })}
-              placeholder="Billing / pickup address"
-            />
-          </Field>
-        </Section>
-
-        {/* 3. Truck */}
-        <Section title="Truck">
+        {/* 2. Truck — ट्रक नं. */}
+        <Section title="Truck (ट्रक नं.)">
           <Field label="Truck Number" required error={errors.truck_number} hint="Choose an existing truck or type a new number">
             <Input
               list="dl-trucks"
@@ -476,7 +442,7 @@ export default function NewBooking() {
               placeholder="Truck owner"
             />
           </Field>
-          <Field label="Owner Mobile" error={errors.truck_owner_mobile}>
+          <Field label="Owner Mobile — मोटार मालिक मो.नं." error={errors.truck_owner_mobile}>
             <Input
               type="tel"
               inputMode="tel"
@@ -487,8 +453,63 @@ export default function NewBooking() {
           </Field>
         </Section>
 
-        {/* 4. Driver */}
-        <Section title="Driver">
+        {/* 3. Consignment — भेजने वाले श्री / पाने वाले श्री / कहां से / कहां तक */}
+        <Section title="Consignment (माल भेजने वाले)">
+          <Field label="Sender — भेजने वाले श्री" required error={errors.party_name} hint="Pick an existing party or type a new one">
+            <Input
+              list="dl-parties"
+              value={form.party_name}
+              onChange={(e) => onPartyChange(e.target.value)}
+              placeholder="Start typing or choose from list"
+              autoComplete="off"
+            />
+            <datalist id="dl-parties">
+              {parties.map((p) => (
+                <option key={p.id} value={p.name} />
+              ))}
+            </datalist>
+          </Field>
+          <Field label="Receiver — पाने वाले श्री">
+            <Input
+              value={form.receiver_name}
+              onChange={(e) => update({ receiver_name: e.target.value })}
+              placeholder="Consignee name"
+            />
+          </Field>
+          <Field label="From (Loading) — कहां से">
+            <Input
+              value={form.loading_location}
+              onChange={(e) => update({ loading_location: e.target.value })}
+              placeholder="Place of loading"
+            />
+          </Field>
+          <Field label="To (Unloading) — कहां तक">
+            <Input
+              value={form.unloading_location}
+              onChange={(e) => update({ unloading_location: e.target.value })}
+              placeholder="Place of unloading"
+            />
+          </Field>
+          <Field label="Sender Mobile" error={errors.party_mobile}>
+            <Input
+              type="tel"
+              inputMode="tel"
+              value={form.party_mobile}
+              onChange={(e) => update({ party_mobile: e.target.value })}
+              placeholder="9876543210"
+            />
+          </Field>
+          <Field label="Sender Address" className="md:col-span-2">
+            <Textarea
+              value={form.party_address}
+              onChange={(e) => update({ party_address: e.target.value })}
+              placeholder="Billing / pickup address"
+            />
+          </Field>
+        </Section>
+
+        {/* 4. Driver — ड्राइवर का मो.नं. */}
+        <Section title="Driver (ड्राइवर का मो.नं.)">
           <Field label="Driver Name" hint="Choose an existing driver or type a new name">
             <Input
               list="dl-drivers"
@@ -514,34 +535,35 @@ export default function NewBooking() {
           </Field>
         </Section>
 
-        {/* 5. Transport */}
-        <Section title="Transport">
-          <Field label="Loading Location">
-            <Input
-              value={form.loading_location}
-              onChange={(e) => update({ loading_location: e.target.value })}
-              placeholder="City / place of loading"
-            />
-          </Field>
-          <Field label="Unloading Location">
-            <Input
-              value={form.unloading_location}
-              onChange={(e) => update({ unloading_location: e.target.value })}
-              placeholder="City / place of unloading"
-            />
-          </Field>
-          <Field label="Goods Description">
+        {/* 5. Goods — माल की जात / दाग / वजन / रेट */}
+        <Section title="Goods (माल की जात)">
+          <Field label="Goods Type — माल की जात">
             <Input
               value={form.goods_description}
               onChange={(e) => update({ goods_description: e.target.value })}
-              placeholder="e.g. Steel coils, Cement bags"
+              placeholder="e.g. केला, संतरा, Steel coils"
             />
           </Field>
-          <Field label="Quantity / Weight">
+          <Field label="Marks — दाग">
+            <Input
+              value={form.goods_marks}
+              onChange={(e) => update({ goods_marks: e.target.value })}
+              placeholder="Brand / marks on goods"
+            />
+          </Field>
+          <Field label="Weight — वजन">
             <Input
               value={form.quantity}
               onChange={(e) => update({ quantity: e.target.value })}
-              placeholder="e.g. 10 MT / 50 bags"
+              placeholder="e.g. 144"
+            />
+          </Field>
+          <Field label="Rate — रेट (₹ per unit)" error={errors.rate}>
+            <Input
+              inputMode="decimal"
+              value={form.rate}
+              onChange={(e) => update({ rate: e.target.value })}
+              placeholder="0"
             />
           </Field>
         </Section>
