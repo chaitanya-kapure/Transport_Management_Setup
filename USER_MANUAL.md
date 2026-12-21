@@ -78,30 +78,71 @@ Opened from any booking (row action *View/Receipt*, dashboard row click, or afte
   explicit message.
 - Previous receipts can be reprinted any number of times from **All Bookings**.
 
-### Receipt layout assumptions — please confirm
+### The ticket — exact replica of the original
 
-> ⚠️ The reference photographs of the client's handwritten receipt were **not available**
-> in the project workspace. The template was therefore built from the **conventional
-> Indian Lorry Receipt (LR) format** used by transport businesses, and every label is
-> plain, easily editable text in `src/receipt/ReceiptTemplate.tsx`.
+> ✅ The receipt template (`src/receipt/ReceiptTemplate.tsx`) is a **faithful replica of
+> the client's photographed original ticket** (महाराष्ट्र हरियाणा ट्रांसपोर्ट कं.), including
+> the letterhead, images (Ganesha, truck, flowers), Hindi wording, box layout, colours and
+> the diagonal watermark. Every fixed string is preserved exactly as printed on the
+> original — including its original spellings.
 
-Current structure (top → bottom):
+Structure (top → bottom), identical to the photograph:
 
-1. **Letterhead** — business name (centred, large), address, contact number.
-2. **Heading band** — `LORRY RECEIPT` (left) · `Receipt No` + `Date` (right).
-3. **Details table** — From (Loading) / To (Unloading) · Truck No / Truck Owner ·
-   Driver Name / Driver Mobile · Party (Consignor) / Party Mobile · Party Address ·
-   Goods Description / Quantity-Weight · Remarks.
-4. **Amounts table** — Particulars | Amount (₹): Total Truck Freight, Other Charges,
-   **Total Payable**, Less: Advance/Received, **Balance Amount**.
-5. **Amount in words** + Payment Status + **Commission (Office)** row (toggleable).
-6. **Footer** — "Received with thanks", configurable footer text, `For <Business>` and
-   *Authorised Signatory* line.
+1. **Letterhead** — religious line `॥ जय माँ भन मोरीवाली की जय ॥` ·
+   `(रैवर न्यायालय के अन्तर्गत)` · Ganesha + truck photos · yellow Hindi company name ·
+   indigo pill `ट्रांसपोर्ट कॉन्ट्रैक्टर्स एवं कमिशन एजेन्ट` · English name ·
+   `Transport Contratcers And Commision Agent` · contact numbers · **L / W / No.** box
+   (No. = receipt number) · red address band.
+2. **Form rows** — `ट्रक नं.` + boxed `दिनांक` (DD/MM/YYYY digit boxes) ·
+   `भेजने वाले श्री` / `कहां से` · `पाने वाले श्री` / `कहां तक` ·
+   `मोटार मालिक मो.नं.` / `ड्राइवर का मो.नं.`
+3. **Goods table** (green headers) — `माल की जात | दाग | वजन | रेट | टोटल | एडवांस`
+   with the diagonal watermark, flower art and red `लुज केला`, next to the red
+   **किराया** box — `भाड़ा · बीमा · मंडी खर्च · फोम पत्र · (blank) · एडवांस · टोटल`.
+4. **Yellow `Pan No.` band + red `TO PAY`** + balance amount (`/-` suffix).
+5. **Footer** — `मालिक की सही` · `गवाह` · `बाकी : <company>` + vertical printer mark.
 
-**Please confirm against the original photographs:** the exact headings (e.g. whether the
-business uses "LORRY RECEIPT", "TRANSPORT RECEIPT", "गाडी पावती"…), field order/labels, and
-whether extra boxes exist (e.g. *LR No.*, *Delivery date*, *Through*). Any label can be
-changed in minutes — see §8.
+Amounts print exactly like the original: plain figures, no ₹ symbol and no digit grouping
+(e.g. `69120`), with `/-` on TO PAY and टोटल.
+
+### Print modes (Settings → Receipt Print Mode)
+
+| Mode | What prints | Use when |
+|---|---|---|
+| **Mode A — Complete receipt** | The whole ticket: frame, letterhead, labels, values | Plain paper (default) |
+| **Mode B — Pre-printed stationery** | **Only the filled-in values**; all fixed text, borders, backgrounds and headings are hidden, positions preserved, shifted by the calibration offsets and scaled | The client's already-printed stationery |
+
+- **Mode B calibration:** set *Horizontal/Vertical offset (mm)* and *Print scale (%)* in
+  Settings, then use **Open Calibration Page** (`/print-test`) — it shows a bordered test
+  page with corner markers, a 1 cm ruler, Latin + Devanagari samples and applies the same
+  Mode B offset/scale so you can line values up with your stationery before printing.
+- Paper size is fully configurable (A4/A5/Letter/custom W×H mm, landscape, margins) —
+  nothing assumes A4.
+
+### Printing notes
+
+- Print/PDF results are reported from the actual print callback — success is only claimed
+  when the print job really completed; failures (no printer, cancelled job) show an
+  explicit message.
+- **Save PDF** produces a single page matching the preview exactly (the print CSS sizes
+  the ticket to exactly one page, so PDFs never gain a blank first page).
+- Previous receipts can be reprinted any number of times from **All Bookings**; search by
+  receipt number, party or truck to find them.
+
+### Items to confirm against the original (not invented — please verify)
+
+> The following could not be read with certainty from the supplied photograph; they were
+> transcribed as best as possible and are easy to change in Settings / the template:
+>
+> 1. **Religious line** — read as `॥ जय माँ भन मोरीवाली की जय ॥` (blurry in the photo —
+>    please confirm the exact wording).
+> 2. **L / W / No. box** — meaning of the handwritten `W` value (we print `15035.` from
+>    Settings → *L/W serial*; `L` is blank as on the original). Confirm what L and W
+>    stand for in your stationery.
+> 3. **WhatsApp icon** — the small WhatsApp logo in the original header was not
+>    reproduced (only the phone numbers print).
+> 4. **Paper size** — the photo does not reveal the exact sheet size; the default is
+>    210 × 148 mm (A5 landscape). Set your real stationery size in Settings → Paper.
 
 ## 5. All Bookings
 
