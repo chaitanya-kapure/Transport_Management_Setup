@@ -76,7 +76,7 @@ The receipt is an **exact replica of the client's photographed original ticket**
   preserved): religious line, court line, Hindi/English company names, pill tagline,
   address band, `L/W/No.` box, table headers (माल की जात · दाग · वजन · रेट · टोटल ·
   एडवांस), किराया rows (भाड़ा · बीमा · मंडी खर्च · फोम पत्र · blank · एडवांस · टोटल),
-  Pan/TO PAY band, footer (मालिक की सही · गवाह · बाकी), vertical printer mark,
+  Pan/TO PAY band, footer (मालिक की सही · गवाह · वास्ते), vertical printer mark,
   diagonal watermark, `लुज केला` art. Ganesha/truck/flower images were cropped from the
   client's own photo (`src/assets/*.png`).
 - **Variable fields** are the only inputs: date, truck no., sender, receiver, from/to,
