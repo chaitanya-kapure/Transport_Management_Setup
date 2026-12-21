@@ -163,6 +163,62 @@ describe('booking creation & money math', () => {
   });
 });
 
+describe('original ticket fields (schema v2)', () => {
+  it('migrated the new ticket columns', () => {
+    const cols = (getDb().prepare('PRAGMA table_info(bookings)').all() as { name: string }[]).map((c) => c.name);
+    for (const col of [
+      'receiver_name',
+      'goods_marks',
+      'rate_paise',
+      'insurance_paise',
+      'mandi_charges_paise',
+      'foam_charges_paise',
+    ]) {
+      expect(cols).toContain(col);
+    }
+    const ver = (getDb().prepare('SELECT MAX(version) AS v FROM schema_migrations').get() as { v: number }).v;
+    expect(ver).toBeGreaterThanOrEqual(2);
+  });
+
+  it('stores every variable field of the ticket and totals किराया charges', () => {
+    const b = bookings.createBooking(
+      baseBooking({
+        receiver_name: 'Kosli Traders',
+        goods_marks: 'RS',
+        quantity: '144',
+        rate_paise: 48000, // ₹480
+        freight_paise: 6912000, // ₹69120
+        insurance_paise: 250000, // ₹2500
+        mandi_charges_paise: 50000, // ₹500
+        foam_charges_paise: 0,
+        advance_paise: 0,
+      })
+    );
+    expect(b.receiver_name).toBe('Kosli Traders');
+    expect(b.goods_marks).toBe('RS');
+    expect(b.quantity).toBe('144');
+    expect(b.rate_paise).toBe(48000);
+    // भाड़ा + बीमा + मंडी खर्च = टोटल (commission still excluded)
+    expect(b.total_payable_paise).toBe(6912000 + 250000 + 50000);
+    expect(b.total_payable_paise).not.toContain;
+    expect(b.balance_paise).toBe(7212000);
+
+    const upd = bookings.updateBooking(b.id, {
+      booking_date: b.booking_date,
+      party_name: b.party_name,
+      truck_number: b.truck_number,
+      freight_paise: 6912000,
+      insurance_paise: 250000,
+      mandi_charges_paise: 50000,
+      foam_charges_paise: 10000,
+      receiver_name: 'Updated Receiver',
+    });
+    expect(upd.total_payable_paise).toBe(6912000 + 250000 + 50000 + 10000);
+    expect(upd.receiver_name).toBe('Updated Receiver');
+    expect(upd.other_charges_paise).toBe(0);
+  });
+});
+
 describe('payments', () => {
   it('supports partial payments and outstanding balance', () => {
     const b = bookings.createBooking(baseBooking({ freight_paise: 100000, advance_paise: 0 }));
