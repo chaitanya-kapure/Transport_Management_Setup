@@ -2,7 +2,7 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { Printer, ReceiptText, RotateCcw, Save } from 'lucide-react';
 import { api, errMessage } from '../lib/api';
-import type { Booking, BookingInput, BookingStatus, Driver, Party, PaymentMethod, Truck } from '../shared/types';
+import type { Booking, BookingInput, BookingStatus, Party, PaymentMethod, Truck } from '../shared/types';
 import {
   formatMoney,
   isValidAmount,
@@ -11,10 +11,23 @@ import {
   toPaise,
   today,
 } from '../shared/format';
-import { Button, Field, Input, PageHeader, Select, Spinner, Textarea } from '../components/ui';
+import { Button, Field, Input, PageHeader, Select, Spinner } from '../components/ui';
 import { useToast } from '../components/Toast';
 import { useConfirm } from '../components/Confirm';
 
+/**
+ * New / Edit Booking form.
+ *
+ * Field order follows the original ticket (§7 of the receipt spec):
+ *   1. ट्रक नं.  → 2. दिनांक → 3. भेजने वाले श्री · पाने वाले श्री
+ *   4. कहां से · कहां तक → 5. मो. नं. → 6. माल की जात → 7. किराया → 8. generate/print
+ *
+ * Only inputs that map to handwritten/variable areas of the printed ticket are
+ * shown. Non-ticket fields (status, party address/mobile, owner/driver names,
+ * commission, remarks) are NOT rendered, but they are still carried in state so
+ * editing an existing booking never wipes stored data. They remain available to
+ * reports/payment tracking through the database.
+ */
 interface Form {
   booking_date: string;
   status: BookingStatus;
@@ -40,8 +53,8 @@ interface Form {
   mandi_charges: string; // rupees (receipt: मंडी खर्च)
   foam_charges: string; // rupees (receipt: फोम पत्र)
   other_charges: string; // rupees (legacy bookings only)
-  commission: string; // rupees
-  advance: string; // rupees (create only)
+  commission: string; // rupees — never shown; kept so edits preserve it
+  advance: string; // rupees (create only) — receipt: एडवांस
   advance_method: PaymentMethod;
   remarks: string;
   receiver_name: string; // receipt: पाने वाले श्री
@@ -139,7 +152,6 @@ export default function NewBooking() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [parties, setParties] = useState<Party[]>([]);
   const [trucks, setTrucks] = useState<Truck[]>([]);
-  const [drivers, setDrivers] = useState<Driver[]>([]);
   const [receiptNo, setReceiptNo] = useState('');
   const [receivedPaise, setReceivedPaise] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -153,15 +165,13 @@ export default function NewBooking() {
     (async () => {
       setLoading(true);
       try {
-        const [ps, ts, ds] = await Promise.all([
+        const [ps, ts] = await Promise.all([
           api.parties.list({ includeArchived: false }),
           api.trucks.list({ includeArchived: false }),
-          api.drivers.list({ includeArchived: false }),
         ]);
         if (cancelled) return;
         setParties(ps);
         setTrucks(ts);
-        setDrivers(ds);
 
         if (isEdit && editId !== null) {
           const b = await api.bookings.get(editId);
@@ -226,15 +236,6 @@ export default function NewBooking() {
     });
   };
 
-  const onDriverChange = (value: string) => {
-    const match = drivers.find((d) => d.name.trim().toLowerCase() === value.trim().toLowerCase());
-    update({
-      driver_name: value,
-      driver_id: match ? match.id : null,
-      ...(match ? { driver_mobile: match.mobile } : {}),
-    });
-  };
-
   // ---------- live calculations ----------
   const freightPaise = toPaise(form.freight);
   const otherPaise = toPaise(form.other_charges);
@@ -252,26 +253,23 @@ export default function NewBooking() {
     const errs: Record<string, string> = {};
     const amountMsg = 'Enter a valid amount (e.g. 15000 or 15000.50)';
 
-    if (!form.party_name.trim()) errs.party_name = 'Party name is required';
-    if (!form.truck_number.trim()) errs.truck_number = 'Truck number is required';
+    if (!form.party_name.trim()) errs.party_name = 'Sender (भेजने वाले श्री) is required';
+    if (!form.truck_number.trim()) errs.truck_number = 'Truck number (ट्रक नं.) is required';
 
     if (!form.booking_date || !DATE_RE.test(form.booking_date) || Number.isNaN(Date.parse(form.booking_date))) {
-      errs.booking_date = 'A valid booking date is required';
+      errs.booking_date = 'A valid booking date (दिनांक) is required';
     }
 
-    if (!form.freight.trim()) errs.freight = 'Total freight is required';
+    if (!form.freight.trim()) errs.freight = 'Freight (भाड़ा) is required';
     else if (!isValidAmount(form.freight)) errs.freight = amountMsg;
 
-    if (!isValidAmount(form.other_charges)) errs.other_charges = amountMsg;
     if (!isValidAmount(form.insurance)) errs.insurance = amountMsg;
     if (!isValidAmount(form.mandi_charges)) errs.mandi_charges = amountMsg;
     if (!isValidAmount(form.foam_charges)) errs.foam_charges = amountMsg;
     if (!isValidAmount(form.rate)) errs.rate = amountMsg;
-    if (!isValidAmount(form.commission)) errs.commission = amountMsg;
     if (!isEdit && !isValidAmount(form.advance)) errs.advance = amountMsg;
 
     const mobileMsg = 'Enter a valid 10-digit mobile number';
-    if (!isValidMobile(form.party_mobile)) errs.party_mobile = mobileMsg;
     if (!isValidMobile(form.truck_owner_mobile)) errs.truck_owner_mobile = mobileMsg;
     if (!isValidMobile(form.driver_mobile)) errs.driver_mobile = mobileMsg;
 
@@ -384,7 +382,7 @@ export default function NewBooking() {
     <div className="pb-6">
       <PageHeader
         title={isEdit ? 'Edit Booking' : 'New Booking'}
-        subtitle={isEdit ? `Receipt ${receiptNo}` : 'Create a new transport booking'}
+        subtitle={isEdit ? `Receipt ${receiptNo}` : 'Fields follow the printed ticket order'}
       />
 
       <form
@@ -394,33 +392,14 @@ export default function NewBooking() {
           void save('save');
         }}
       >
-        {/* 1. Booking Info */}
-        <Section title="Booking Info">
+        {/* 1-2. ट्रक नं. + दिनांक (+ No. preview) */}
+        <Section title="1 · Truck & Date (ट्रक नं. · दिनांक)">
           <Field
-            label="Receipt No"
-            hint={isEdit ? undefined : 'Preview only — will be assigned on save'}
+            label="Truck Number — ट्रक नं."
+            required
+            error={errors.truck_number}
+            hint="Choose an existing truck or type a new number"
           >
-            <Input value={receiptNo} readOnly disabled placeholder="Will be assigned" />
-          </Field>
-          <Field label="Booking Date" required error={errors.booking_date}>
-            <Input
-              type="date"
-              value={form.booking_date}
-              onChange={(e) => update({ booking_date: e.target.value })}
-            />
-          </Field>
-          <Field label="Status" className="md:col-span-2 md:max-w-xs">
-            <Select value={form.status} onChange={(e) => update({ status: e.target.value as BookingStatus })}>
-              <option value="booked">Booked</option>
-              <option value="delivered">Delivered</option>
-              <option value="cancelled">Cancelled</option>
-            </Select>
-          </Field>
-        </Section>
-
-        {/* 2. Truck — ट्रक नं. */}
-        <Section title="Truck (ट्रक नं.)">
-          <Field label="Truck Number" required error={errors.truck_number} hint="Choose an existing truck or type a new number">
             <Input
               list="dl-trucks"
               value={form.truck_number}
@@ -435,27 +414,30 @@ export default function NewBooking() {
               ))}
             </datalist>
           </Field>
-          <Field label="Owner Name">
+          <Field label="Booking Date — दिनांक" required error={errors.booking_date}>
             <Input
-              value={form.truck_owner_name}
-              onChange={(e) => update({ truck_owner_name: e.target.value })}
-              placeholder="Truck owner"
+              type="date"
+              value={form.booking_date}
+              onChange={(e) => update({ booking_date: e.target.value })}
             />
           </Field>
-          <Field label="Owner Mobile — मोटार मालिक मो.नं." error={errors.truck_owner_mobile}>
-            <Input
-              type="tel"
-              inputMode="tel"
-              value={form.truck_owner_mobile}
-              onChange={(e) => update({ truck_owner_mobile: e.target.value })}
-              placeholder="9876543210"
-            />
+          <Field
+            label="Receipt No — No."
+            hint={isEdit ? undefined : 'Preview only — will be assigned on save'}
+            className="md:col-span-2 md:max-w-xs"
+          >
+            <Input value={receiptNo} readOnly disabled placeholder="Will be assigned" />
           </Field>
         </Section>
 
-        {/* 3. Consignment — भेजने वाले श्री / पाने वाले श्री / कहां से / कहां तक */}
-        <Section title="Consignment (माल भेजने वाले)">
-          <Field label="Sender — भेजने वाले श्री" required error={errors.party_name} hint="Pick an existing party or type a new one">
+        {/* 3. भेजने वाले श्री / पाने वाले श्री */}
+        <Section title="2 · Sender & Receiver (भेजने वाले श्री · पाने वाले श्री)">
+          <Field
+            label="Sender — भेजने वाले श्री"
+            required
+            error={errors.party_name}
+            hint="Pick an existing party or type a new one"
+          >
             <Input
               list="dl-parties"
               value={form.party_name}
@@ -476,55 +458,42 @@ export default function NewBooking() {
               placeholder="Consignee name"
             />
           </Field>
-          <Field label="From (Loading) — कहां से">
+        </Section>
+
+        {/* 4. कहां से / कहां तक */}
+        <Section title="3 · Loading & Unloading (कहां से · कहां तक)">
+          <Field label="Loading — कहां से">
             <Input
               value={form.loading_location}
               onChange={(e) => update({ loading_location: e.target.value })}
               placeholder="Place of loading"
             />
           </Field>
-          <Field label="To (Unloading) — कहां तक">
+          <Field label="Unloading — कहां तक">
             <Input
               value={form.unloading_location}
               onChange={(e) => update({ unloading_location: e.target.value })}
               placeholder="Place of unloading"
             />
           </Field>
-          <Field label="Sender Mobile" error={errors.party_mobile}>
+        </Section>
+
+        {/* 5. मो. नं. */}
+        <Section title="4 · Mobile Numbers (मो. नं.)">
+          <Field
+            label="Truck Owner — मोटार मालिक मो.नं."
+            error={errors.truck_owner_mobile}
+            hint="Auto-filled when a known truck is chosen"
+          >
             <Input
               type="tel"
               inputMode="tel"
-              value={form.party_mobile}
-              onChange={(e) => update({ party_mobile: e.target.value })}
+              value={form.truck_owner_mobile}
+              onChange={(e) => update({ truck_owner_mobile: e.target.value })}
               placeholder="9876543210"
             />
           </Field>
-          <Field label="Sender Address" className="md:col-span-2">
-            <Textarea
-              value={form.party_address}
-              onChange={(e) => update({ party_address: e.target.value })}
-              placeholder="Billing / pickup address"
-            />
-          </Field>
-        </Section>
-
-        {/* 4. Driver — ड्राइवर का मो.नं. */}
-        <Section title="Driver (ड्राइवर का मो.नं.)">
-          <Field label="Driver Name" hint="Choose an existing driver or type a new name">
-            <Input
-              list="dl-drivers"
-              value={form.driver_name}
-              onChange={(e) => onDriverChange(e.target.value)}
-              placeholder="Driver name"
-              autoComplete="off"
-            />
-            <datalist id="dl-drivers">
-              {drivers.map((d) => (
-                <option key={d.id} value={d.name} />
-              ))}
-            </datalist>
-          </Field>
-          <Field label="Driver Mobile" error={errors.driver_mobile}>
+          <Field label="Driver — ड्रायवर का मो.नं." error={errors.driver_mobile}>
             <Input
               type="tel"
               inputMode="tel"
@@ -535,8 +504,8 @@ export default function NewBooking() {
           </Field>
         </Section>
 
-        {/* 5. Goods — माल की जात / दाग / वजन / रेट */}
-        <Section title="Goods (माल की जात)">
+        {/* 6. माल की जात */}
+        <Section title="5 · Goods (माल की जात)">
           <Field label="Goods Type — माल की जात">
             <Input
               value={form.goods_description}
@@ -568,9 +537,11 @@ export default function NewBooking() {
           </Field>
         </Section>
 
-        {/* 6. Financial — किराया box */}
+        {/* 7. किराया box */}
         <section className="rounded-lg border border-slate-200 bg-white p-5">
-          <h2 className="mb-4 text-base font-semibold text-slate-900">Freight &amp; Charges (किराया)</h2>
+          <h2 className="mb-4 text-base font-semibold text-slate-900">
+            6 · किराया (Freight & Charges)
+          </h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Field label="Freight — भाड़ा (₹)" required error={errors.freight}>
               <Input
@@ -614,45 +585,19 @@ export default function NewBooking() {
                 />
               </Field>
             )}
-            <Field
-              label="Commission (₹)"
-              error={errors.commission}
-              hint="Not added to customer payable"
-            >
-              <Input
-                inputMode="decimal"
-                value={form.commission}
-                onChange={(e) => update({ commission: e.target.value })}
-                placeholder="0"
-              />
-            </Field>
 
             {isEdit ? (
               <Field label="Total Received (₹)" hint="Recorded payments — manage on the Payments page">
                 <Input readOnly disabled value={paiseToInput(receivedPaise) || '0'} />
               </Field>
             ) : (
-              <Field label="Advance Payment (₹)" error={errors.advance}>
+              <Field label="Advance — एडवांस (₹)" error={errors.advance}>
                 <Input
                   inputMode="decimal"
                   value={form.advance}
                   onChange={(e) => update({ advance: e.target.value })}
                   placeholder="0"
                 />
-              </Field>
-            )}
-
-            {!isEdit && advancePaise > 0 && (
-              <Field label="Advance Method">
-                <Select
-                  value={form.advance_method}
-                  onChange={(e) => update({ advance_method: e.target.value as PaymentMethod })}
-                >
-                  <option value="Cash">Cash</option>
-                  <option value="UPI">UPI</option>
-                  <option value="Bank Transfer">Bank Transfer</option>
-                  <option value="Other">Other</option>
-                </Select>
               </Field>
             )}
           </div>
@@ -664,11 +609,11 @@ export default function NewBooking() {
               <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">
                 {formatMoney(totalPayablePaise)}
               </p>
-              <p className="mt-0.5 text-xs text-slate-500">Freight + किराया charges</p>
+              <p className="mt-0.5 text-xs text-slate-500">भाड़ा + किराया charges</p>
             </div>
             <div>
               <p className="text-xs font-medium uppercase tracking-wide text-green-800">
-                {isEdit ? 'Total Received' : 'Advance'}
+                {isEdit ? 'Total Received' : 'Advance — एडवांस'}
               </p>
               <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">
                 {formatMoney(paidPaise)}
@@ -678,7 +623,9 @@ export default function NewBooking() {
               </p>
             </div>
             <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-green-800">Balance</p>
+              <p className="text-xs font-medium uppercase tracking-wide text-green-800">
+                Balance — TO PAY
+              </p>
               <p
                 className={`mt-1 text-2xl font-semibold tabular-nums ${
                   balancePaise > 0 ? 'text-red-600' : 'text-green-700'
@@ -686,26 +633,12 @@ export default function NewBooking() {
               >
                 {formatMoney(balancePaise)}
               </p>
-              <p className="mt-0.5 text-xs text-slate-500">Payable − received</p>
+              <p className="mt-0.5 text-xs text-slate-500">Printed on the TO PAY band</p>
             </div>
           </div>
-          <p className="mt-2 text-xs text-slate-400">
-            Commission is tracked separately and is never included in the customer's total payable.
-          </p>
         </section>
 
-        {/* 7. Remarks */}
-        <Section title="Remarks">
-          <Field label="Remarks" className="md:col-span-2">
-            <Textarea
-              value={form.remarks}
-              onChange={(e) => update({ remarks: e.target.value })}
-              placeholder="Any internal notes (optional)"
-            />
-          </Field>
-        </Section>
-
-        {/* Actions */}
+        {/* 8. Generate & print */}
         <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-white p-4">
           <Button type="submit" disabled={saving}>
             <Save size={16} />
