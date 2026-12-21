@@ -129,8 +129,18 @@ export default function ReceiptPreview() {
 
   return (
     <div className="min-h-full bg-slate-200">
-      {/* Page geometry: identical for screen, print preview and PDF */}
-      <style>{`@page { size: ${w}mm ${h}mm; margin: 0; }`}</style>
+      {/* Page geometry: identical for screen, print preview and PDF.
+          In print: wrapper padding removed and the paper sized to exactly one
+          page — otherwise the flex ticket (unbreakable in Chrome pagination)
+          gets pushed entirely onto page 2, leaving page 1 blank. */}
+      <style>{`
+        @page { size: ${w}mm ${h}mm; margin: 0; }
+        @media print {
+          .min-h-full { min-height: 0 !important; }
+          .print-wrap { padding: 0 !important; }
+          .receipt-paper { min-height: ${h}mm !important; }
+        }
+      `}</style>
 
       <div className="no-print sticky top-0 z-10 border-b border-slate-200 bg-white px-6 py-3">
         <div className="flex flex-wrap items-center gap-3">
