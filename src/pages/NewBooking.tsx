@@ -11,7 +11,7 @@ import {
   toPaise,
   today,
 } from '../shared/format';
-import { Button, Field, Input, PageHeader, Select, Spinner } from '../components/ui';
+import { Button, Field, Input, PageHeader, Spinner } from '../components/ui';
 import { useToast } from '../components/Toast';
 import { useConfirm } from '../components/Confirm';
 
@@ -393,7 +393,7 @@ export default function NewBooking() {
         }}
       >
         {/* 1-2. ट्रक नं. + दिनांक (+ No. preview) */}
-        <Section title="1 · Truck & Date (ट्रक नं. · दिनांक)">
+        <Section title="1-2 · Truck & Date (ट्रक नं. · दिनांक)">
           <Field
             label="Truck Number — ट्रक नं."
             required
@@ -431,7 +431,7 @@ export default function NewBooking() {
         </Section>
 
         {/* 3. भेजने वाले श्री / पाने वाले श्री */}
-        <Section title="2 · Sender & Receiver (भेजने वाले श्री · पाने वाले श्री)">
+        <Section title="3 · Sender & Receiver (भेजने वाले श्री · पाने वाले श्री)">
           <Field
             label="Sender — भेजने वाले श्री"
             required
@@ -461,7 +461,7 @@ export default function NewBooking() {
         </Section>
 
         {/* 4. कहां से / कहां तक */}
-        <Section title="3 · Loading & Unloading (कहां से · कहां तक)">
+        <Section title="4 · Loading & Unloading (कहां से · कहां तक)">
           <Field label="Loading — कहां से">
             <Input
               value={form.loading_location}
@@ -479,7 +479,7 @@ export default function NewBooking() {
         </Section>
 
         {/* 5. मो. नं. */}
-        <Section title="4 · Mobile Numbers (मो. नं.)">
+        <Section title="5 · Mobile Numbers (मो. नं.)">
           <Field
             label="Truck Owner — मोटार मालिक मो.नं."
             error={errors.truck_owner_mobile}
@@ -505,7 +505,7 @@ export default function NewBooking() {
         </Section>
 
         {/* 6. माल की जात */}
-        <Section title="5 · Goods (माल की जात)">
+        <Section title="6 · Goods (माल की जात)">
           <Field label="Goods Type — माल की जात">
             <Input
               value={form.goods_description}
@@ -540,7 +540,7 @@ export default function NewBooking() {
         {/* 7. किराया box */}
         <section className="rounded-lg border border-slate-200 bg-white p-5">
           <h2 className="mb-4 text-base font-semibold text-slate-900">
-            6 · किराया (Freight & Charges)
+            7 · किराया (Freight & Charges)
           </h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Field label="Freight — भाड़ा (₹)" required error={errors.freight}>
@@ -639,7 +639,9 @@ export default function NewBooking() {
         </section>
 
         {/* 8. Generate & print */}
-        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-white p-4">
+        <section className="rounded-lg border border-slate-200 bg-white p-4">
+          <h2 className="mb-3 text-base font-semibold text-slate-900">8 · Generate &amp; Print</h2>
+          <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" disabled={saving}>
             <Save size={16} />
             Save Booking
