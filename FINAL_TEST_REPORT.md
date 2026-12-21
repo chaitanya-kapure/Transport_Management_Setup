@@ -12,29 +12,31 @@
 | Gate | Result |
 |---|---|
 | TypeScript typecheck (renderer + main process) | ✅ PASS — 0 errors |
-| Automated test suite (Vitest, run under Electron ABI) | ✅ **33/33 PASS** |
+| Automated test suite (Vitest, run under Electron ABI) | ✅ **35/35 PASS** |
 | Production build (Vite + tsc) | ✅ PASS |
 | Electron startup smoke test (all routes, console monitoring) | ✅ PASS — 11/11 routes, 0 errors |
-| Receipt visual verification (screenshot + PDF capture) | ✅ PASS |
+| Receipt replica verification (Mode A screenshot + PDF) | ✅ PASS — see §4 |
+| Pre-printed stationery mode (Mode B screenshot + PDF) | ✅ PASS — values only, 1 page |
 | Dashboard visual verification (screenshot) | ✅ PASS |
 | Windows installer generation + silent install + installed-app smoke test | ✅ PASS — see §7 |
 
-## 2. Automated tests — 33/33 passing
+## 2. Automated tests — 35/35 passing
 
 Command: `npm test` (Vitest executed with `ELECTRON_RUN_AS_NODE=1 electron …` so the
 `better-sqlite3` native module matches the packaged ABI — plain `node` cannot load it).
 
 | # | Area | Tests | Status |
 |---|---|---|---|
-| 1 | Database initialisation | tables created (7), foreign_keys ON, schema migration applied | ✅ 3 |
+| 1 | Database initialisation | tables created, foreign_keys ON, schema migration applied | ✅ 3 |
 | 2 | Settings | defaults on fresh DB, persisted updates + numeric coercion, unknown keys ignored | ✅ 3 |
-| 3 | Receipt numbers | sequential & unique (`TR-0001`, `TR-0002`), DB-level duplicate rejection, skip-used after manual counter rollback | ✅ 2 |
-| 4 | Booking creation & money math | totals = freight + other (commission **excluded**), paid/balance/status, advance payment record, invalid input rejection (party/truck/date/negative amount), update recalculates money | ✅ 6 |
-| 5 | Payments | partial payments → balance/status transitions, over-payment blocked, zero/negative amount rejected, payment deletion recalculates booking, pending list correctness | ✅ 5 |
-| 6 | Retrieval/search/archival | search across receipt/party/truck/driver, date-range & status filters, pagination, soft-delete + restore | ✅ 4 |
-| 7 | Parties/Trucks/Drivers | CRUD, duplicate rejection, truck-number normalisation, archive/restore, party history totals | ✅ 3 |
-| 8 | Dashboard & reports | stats derived from real rows, party-wise totals match DB, payments report totals, invalid date-range rejection | ✅ 4 |
-| 9 | Backup & restore | valid backup created + validated, newest-first listing, non-DB file rejected, **full roundtrip**: backup → mutate → restore → data matches snapshot → DB still usable | ✅ 4 |
+| 3 | Receipt numbers | sequential & unique (`TR-0001`, `TR-0002`), skip-used after manual counter rollback | ✅ 2 |
+| 4 | Booking creation & money math | totals, paid/balance/status, advance payment record, invalid input rejection, update recalculates money | ✅ 5 |
+| 5 | **Original ticket fields (schema v2)** | migration adds all 6 ticket columns; every variable field stored; किराया total = भाड़ा + बीमा + मंडी खर्च + फोम पत्र (commission excluded), update recalculates | ✅ 2 |
+| 6 | Payments | partial payments → balance/status transitions, over-payment blocked, zero/negative amount rejected, payment deletion recalculates booking, pending list correctness | ✅ 5 |
+| 7 | Retrieval/search/archival | search across receipt/party/truck/driver, date-range & status filters, pagination, soft-delete + restore | ✅ 4 |
+| 8 | Parties/Trucks/Drivers | CRUD, duplicate rejection, archive/restore, party history totals | ✅ 3 |
+| 9 | Dashboard & reports | stats derived from real rows, party-wise totals match DB, payments report totals, invalid date-range rejection | ✅ 4 |
+| 10 | Backup & restore | valid backup created + validated, newest-first listing, non-DB file rejected, **full roundtrip**: backup → mutate → restore → data matches snapshot → DB still usable | ✅ 4 |
 
 Notable bugs found & fixed by the suite:
 
