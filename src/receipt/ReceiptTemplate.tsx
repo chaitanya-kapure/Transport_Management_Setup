@@ -275,5 +275,6 @@ export default function ReceiptTemplate({
 
         <div className="tk-printer fx-block">Om.Bsl.9284414546</div>
       </div>
+    </div>
   );
 }
