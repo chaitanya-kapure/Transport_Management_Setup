@@ -658,7 +658,8 @@ export default function NewBooking() {
             <RotateCcw size={16} />
             Reset Form
           </Button>
-        </div>
+          </div>
+        </section>
       </form>
     </div>
   );
