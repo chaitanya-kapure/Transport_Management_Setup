@@ -31,9 +31,9 @@ app.whenReady().then(async () => {
     };
     return JSON.stringify(out, null, 1);
   })()`;
-  await dbg.send('Emulation.setEmulatedMedia', { media: 'print' });
+  await dbg.sendCommand('Emulation.setEmulatedMedia', { media: 'print' });
   await new Promise((r) => setTimeout(r, 500));
-  const { result } = await dbg.send('Runtime.evaluate', { expression: expr, returnByValue: true });
+  const { result } = await dbg.sendCommand('Runtime.evaluate', { expression: expr, returnByValue: true });
   process.stdout.write(String(result.value) + '\n');
   dbg.detach();
   app.exit(0);
