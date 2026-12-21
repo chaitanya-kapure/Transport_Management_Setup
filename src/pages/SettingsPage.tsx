@@ -1,4 +1,5 @@
 ﻿import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Save } from 'lucide-react';
 import { api, errMessage } from '../lib/api';
 import type { PaperSize, PrinterInfo, Settings } from '../shared/types';
@@ -211,6 +212,7 @@ function Check({
 
 export default function SettingsPage() {
   const toast = useToast();
+  const navigate = useNavigate();
   const [settings, setSettings] = useState<Settings | null>(null);
   const [form, setForm] = useState<FormState | null>(null);
   const [printers, setPrinters] = useState<PrinterInfo[]>([]);
@@ -346,26 +348,47 @@ export default function SettingsPage() {
 
       <div className="space-y-6">
         {/* 1. Business Information */}
-        <Section title="Business Information" description="Shown on receipts and reports.">
-          <Field label="Business name">
+        <Section title="Business Information" description="Printed on the ticket letterhead.">
+          <Field label="Company name (Hindi)" hint="Big yellow heading on the ticket">
             <Input
               value={form.business_name}
               onChange={(e) => set('business_name', e.target.value)}
-              placeholder="e.g. Shree Transport Services"
+              placeholder="महाराष्ट्र हरियाणा ट्रांसपोर्ट कं."
             />
           </Field>
-          <Field label="Contact">
+          <Field label="Company name (English)" hint="Printed under the Hindi heading">
             <Input
+              value={form.business_name_en}
+              onChange={(e) => set('business_name_en', e.target.value)}
+              placeholder="MAHARASHTRA HARIYANA TRANSPORT CO."
+            />
+          </Field>
+          <Field label="Contact numbers" hint="One number per line — printed top-right">
+            <Textarea
               value={form.business_contact}
               onChange={(e) => set('business_contact', e.target.value)}
-              placeholder="Phone / mobile / email"
+              placeholder={'09011891602\n08882355519'}
             />
           </Field>
-          <Field label="Address" className="md:col-span-2">
+          <Field label="Address" hint="Red address band on the ticket">
             <Textarea
               value={form.business_address}
               onChange={(e) => set('business_address', e.target.value)}
               placeholder="Full business address"
+            />
+          </Field>
+          <Field label="Pan No." hint="Yellow band above TO PAY">
+            <Input
+              value={form.pan_no}
+              onChange={(e) => set('pan_no', e.target.value)}
+              placeholder="AAXPU2622F"
+            />
+          </Field>
+          <Field label='L/W serial' hint='Handwritten value in the "W" box'>
+            <Input
+              value={form.lw_serial}
+              onChange={(e) => set('lw_serial', e.target.value)}
+              placeholder="15035."
             />
           </Field>
         </Section>
@@ -405,27 +428,53 @@ export default function SettingsPage() {
           </Field>
         </Section>
 
-        {/* 3. Receipt Content */}
-        <Section title="Receipt Content" description="What appears on the printed receipt.">
-          <Field label="Receipt footer note" className="md:col-span-2">
-            <Textarea
-              value={form.receipt_footer}
-              onChange={(e) => set('receipt_footer', e.target.value)}
-              placeholder="Thank you for your business!"
+        {/* 3. Receipt Mode (A/B) & Calibration */}
+        <Section
+          title="Receipt Print Mode"
+          description="Mode A prints the complete ticket. Mode B prints only the filled-in values for pre-printed stationery."
+        >
+          <Field label="Print mode">
+            <Select
+              value={form.print_mode}
+              onChange={(e) => set('print_mode', e.target.value as 'full' | 'overlay')}
+            >
+              <option value="full">Mode A — Complete receipt</option>
+              <option value="overlay">Mode B — Pre-printed stationery (values only)</option>
+            </Select>
+          </Field>
+          <Field label="Calibration sheet" hint="Prints a test grid on the current paper size.">
+            <Button variant="secondary" onClick={() => navigate('/calibration')}>
+              Open Calibration Page
+            </Button>
+          </Field>
+          <div className="grid grid-cols-2 gap-4 md:col-span-2">
+            <Field label="Horizontal offset (mm)" error={errors.overlay_offset_x_mm} hint="Mode B — negative moves left">
+              <Input
+                type="number"
+                step="any"
+                value={form.overlay_offset_x_mm}
+                onChange={(e) => set('overlay_offset_x_mm', e.target.value)}
+              />
+            </Field>
+            <Field label="Vertical offset (mm)" error={errors.overlay_offset_y_mm} hint="Mode B — negative moves up">
+              <Input
+                type="number"
+                step="any"
+                value={form.overlay_offset_y_mm}
+                onChange={(e) => set('overlay_offset_y_mm', e.target.value)}
+              />
+            </Field>
+          </div>
+          <Field label="Print scale (%)" error={errors.overlay_scale_pct} hint="Mode B — 50 to 200">
+            <Input
+              type="number"
+              min={50}
+              max={200}
+              step={1}
+              value={form.overlay_scale_pct}
+              onChange={(e) => set('overlay_scale_pct', e.target.value)}
             />
           </Field>
-          <Check
-            label="Show commission on receipt"
-            hint="Display the commission earned on the printed receipt."
-            checked={form.show_commission_on_receipt}
-            onChange={(v) => set('show_commission_on_receipt', v)}
-          />
-          <Check
-            label="Show amount in words"
-            hint="Print the total amount spelled out on the receipt."
-            checked={form.show_amount_in_words}
-            onChange={(v) => set('show_amount_in_words', v)}
-          />
         </Section>
 
         {/* 4. Paper & Printing */}
