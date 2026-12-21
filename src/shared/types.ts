@@ -60,11 +60,23 @@ export interface Booking {
   unloading_location: string;
   goods_description: string;
   quantity: string;
+  /** Receipt: पाने वाले श्री (consignee) */
+  receiver_name: string;
+  /** Receipt: दाग (marks/brand on goods) */
+  goods_marks: string;
+  /** Receipt: रेट (rate per unit, integer paise) */
+  rate_paise: number;
   // Money (all amounts in integer paise)
   freight_paise: number;
+  /** Receipt किराया box: बीमा */
+  insurance_paise: number;
+  /** Receipt किराया box: मंडी खर्च */
+  mandi_charges_paise: number;
+  /** Receipt किराया box: फोम पत्र */
+  foam_charges_paise: number;
   other_charges_paise: number;
   commission_paise: number;
-  total_payable_paise: number; // freight + other_charges (commission NEVER included)
+  total_payable_paise: number; // freight + insurance + mandi + foam + other (commission NEVER included)
   paid_paise: number; // sum of payments
   balance_paise: number; // total_payable - paid
   payment_status: PaymentStatus;
@@ -122,7 +134,13 @@ export interface BookingInput {
   unloading_location?: string;
   goods_description?: string;
   quantity?: string;
+  receiver_name?: string;
+  goods_marks?: string;
+  rate_paise?: number;
   freight_paise: number;
+  insurance_paise?: number;
+  mandi_charges_paise?: number;
+  foam_charges_paise?: number;
   other_charges_paise?: number;
   commission_paise?: number;
   /** Advance received at booking time. Creates a Payment record. Only used on create. */
@@ -234,8 +252,14 @@ export type PaperSize = 'A4' | 'A5' | 'Letter' | 'custom';
 
 export interface Settings {
   business_name: string;
+  /** English company name printed on the receipt header (MAHARASHTRA HARIYANA TRANSPORT CO.) */
+  business_name_en: string;
   business_address: string;
   business_contact: string;
+  /** Pan No. printed on the receipt's yellow band */
+  pan_no: string;
+  /** Handwritten "W" serial in the L/W/No. header box */
+  lw_serial: string;
   receipt_prefix: string;
   receipt_next: number;
   receipt_padding: number;
@@ -254,6 +278,14 @@ export interface Settings {
   date_format: string; // 'DD/MM/YYYY' | 'YYYY-MM-DD' | 'MM/DD/YYYY'
   show_commission_on_receipt: number; // 0 | 1
   show_amount_in_words: number; // 0 | 1
+  /** 'full' = complete receipt (Mode A), 'overlay' = only variable values for pre-printed stationery (Mode B) */
+  print_mode: 'full' | 'overlay';
+  /** Mode B: horizontal calibration offset in mm (can be negative) */
+  overlay_offset_x_mm: number;
+  /** Mode B: vertical calibration offset in mm (can be negative) */
+  overlay_offset_y_mm: number;
+  /** Mode B: print scale in percent (50–200) */
+  overlay_scale_pct: number;
   auto_backup_daily: number; // 0 | 1
   backup_on_exit: number; // 0 | 1
   backup_dir: string; // '' = default userData/backups
