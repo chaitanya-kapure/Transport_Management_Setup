@@ -5,7 +5,18 @@ const path = require('path');
 
 app.whenReady().then(async () => {
   const hash = process.argv[2] || '#/receipt/1';
-  const win = new BrowserWindow({ width: 1400, height: 900, show: false });
+  const win = new BrowserWindow({
+    width: 1400,
+    height: 900,
+    show: false,
+    webPreferences: {
+      preload: path.join(__dirname, '..', 'dist', 'electron', 'electron', 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false,
+      spellcheck: false,
+    },
+  });
   await win.loadFile(path.join(__dirname, '..', 'dist', 'renderer', 'index.html'), { hash });
   await new Promise((r) => setTimeout(r, 5000));
 
