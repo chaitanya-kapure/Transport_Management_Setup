@@ -179,9 +179,22 @@ body {
 }
 
 .th-phones {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1mm;
   font-weight: 800;
   font-size: 8.6pt;
   line-height: 1.15;
+}
+
+.th-wa {
+  width: 5mm;
+  height: 5mm;
+  flex: none;
+}
+
+.th-phone-nums {
   text-align: right;
 }
 
