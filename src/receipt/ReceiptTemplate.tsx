@@ -100,9 +100,12 @@ export default function ReceiptTemplate({
 
             <div className="th-right">
               <div className="th-phones">
-                {phoneLines.map((p) => (
-                  <div key={p}>{p}</div>
-                ))}
+                <img src={whatsappImg} alt="" className="th-wa fx-block" />
+                <div className="th-phone-nums">
+                  {phoneLines.map((p) => (
+                    <div key={p}>{p}</div>
+                  ))}
+                </div>
               </div>
               <table className="th-lwno">
                 <tbody>
@@ -158,7 +161,7 @@ export default function ReceiptTemplate({
           <div className="tk-row">
             <span className="tk-lbl">मोटार मालिक मो.नं.</span>
             <span className="tk-line">{booking.truck_owner_mobile}</span>
-            <span className="tk-lbl">ड्राइवर का मो.नं.</span>
+            <span className="tk-lbl">ड्रायवर का मो.नं.</span>
             <span className="tk-line tk-line-r">{booking.driver_mobile}</span>
           </div>
         </div>
