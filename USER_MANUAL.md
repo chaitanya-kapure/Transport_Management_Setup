@@ -13,8 +13,10 @@ modules:
 1. Dashboard · 2. New Booking · 3. All Bookings · 4. Parties / Customers ·
 5. Trucks & Drivers · 6. Payments · 7. Reports · 8. Backup & Restore · 9. Settings
 
-**First-time setup:** open **Settings** and fill in Business Information (name, address,
-contact) and Receipt Numbering — these print on every receipt.
+**First-time setup:** open **Settings** and fill in the Business Information printed on the
+ticket — Hindi company name, English company name, contact numbers, address, Pan No. and
+L/W serial — plus Receipt Numbering. Defaults ship pre-filled with the original ticket's
+letterhead.
 
 ## 2. Dashboard
 
@@ -35,19 +37,23 @@ Route: **New Booking** (or *Edit* from All Bookings).
 | Section | Fields |
 |---|---|
 | Booking Info | Receipt No (auto-assigned, preview shown), Booking Date, Status |
-| Party | Name\*, Mobile, Address — pick an existing party from the dropdown to auto-fill mobile/address |
-| Truck | Truck No\*, Owner Name, Owner Mobile — pick a saved truck to auto-fill owner details |
-| Driver | Driver Name, Driver Mobile — pick a saved driver to auto-fill mobile |
-| Transport | Loading Location, Unloading Location, Goods Description, Quantity/Weight |
-| Financial | Total Truck Freight\*, Other Charges, Commission, Advance Payment (+ method), auto-calculated **Total Payable** and **Balance** |
-| Remarks | Free text (printed on the receipt) |
+| Truck (ट्रक नं.) | Truck No\*, Owner Name, Owner Mobile (मोटार मालिक मो.नं.) — pick a saved truck to auto-fill owner details |
+| Consignment (माल भेजने वाले) | Sender — भेजने वाले श्री\* (pick an existing party to auto-fill), Receiver — पाने वाले श्री, From/कहां से, To/कहां तक, Sender Mobile, Sender Address |
+| Driver | Driver Name, Driver Mobile (ड्राइवर का मो.नं.) — pick a saved driver to auto-fill mobile |
+| Goods (माल की जात) | Goods Type — माल की जात, Marks — दाग, Weight — वजन, Rate — रेट (₹ per unit) |
+| Freight & Charges (किराया) | Freight — भाड़ा\*, Insurance — बीमा, Mandi Charge — मंडी खर्च, Foam Sheet — फोम पत्र, Commission (never billed to customer), Advance Payment (+ method), auto-calculated **Total Payable** and **Balance** |
+| Remarks | Free text (internal note) |
 
 **Money rules**
 
 - Enter amounts in rupees; they are stored as exact integer paise (no rounding errors).
-- `Total Payable = Freight + Other Charges` — **Commission is never included**; it is your
-  internal earnings and is stored/reported separately.
-- `Balance = Total Payable − Advance/Received`.
+- `Total Payable = भाड़ा + बीमा + मंडी खर्च + फोम पत्र` (+ legacy Other Charges on old
+  bookings) — **Commission is never included**; it is your internal earnings and is
+  stored/reported separately.
+- `Balance = Total Payable − Advance/Received` — the balance is what the ticket prints as
+  **TO PAY**.
+- The goods table's **टोटल** column prints `वजन × रेट` automatically; **एडवांस** shows the
+  amount received. Zero charges print blank on the ticket, exactly like the original.
 
 **Buttons**
 
