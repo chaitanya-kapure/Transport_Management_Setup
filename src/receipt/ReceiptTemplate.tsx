@@ -272,35 +272,6 @@ export default function ReceiptTemplate({
         </div>
 
         <div className="tk-printer fx-block">Om.Bsl.9284414546</div>
-
-        {/* watermark across the goods area (kept above cells, below text) */}
       </div>
-    );
-  }
-
-  // Overlay wrapper (Mode B): shift + scale for pre-printed stationery
-  const body = (
-    <div
-      className={`receipt-paper${overlay ? ' overlay-mode' : ''}`}
-      style={{
-        width: `${settings.paper_width_mm}mm`,
-        minHeight: `${settings.paper_height_mm}mm`,
-        boxSizing: 'border-box',
-        padding: `${settings.margin_top_mm}mm ${settings.margin_right_mm}mm ${settings.margin_bottom_mm}mm ${settings.margin_left_mm}mm`,
-        fontSize: '8.6pt',
-        lineHeight: 1.3,
-        color: '#000',
-        ...(overlay
-          ? {
-              transform: `translate(${dx}mm, ${dy}mm) scale(${scale})`,
-              transformOrigin: 'top left' as const,
-            }
-          : {}),
-      }}
-    >
-      {ticketContent}
-    </div>
   );
-
-  return body;
 }
