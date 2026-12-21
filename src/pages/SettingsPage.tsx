@@ -17,14 +17,18 @@ const DATE_FORMATS = ['DD/MM/YYYY', 'YYYY-MM-DD', 'MM/DD/YYYY'];
 /** Everything editable is a string/boolean in the form; converted on save. */
 interface FormState {
   business_name: string;
+  business_name_en: string;
   business_address: string;
   business_contact: string;
+  pan_no: string;
+  lw_serial: string;
   receipt_prefix: string;
   receipt_next: string;
   receipt_padding: string;
-  receipt_footer: string;
-  show_commission_on_receipt: boolean;
-  show_amount_in_words: boolean;
+  print_mode: 'full' | 'overlay';
+  overlay_offset_x_mm: string;
+  overlay_offset_y_mm: string;
+  overlay_scale_pct: string;
   paper_size: PaperSize;
   paper_width_mm: string;
   paper_height_mm: string;
@@ -42,14 +46,18 @@ interface FormState {
 function settingsToForm(s: Settings): FormState {
   return {
     business_name: s.business_name ?? '',
+    business_name_en: s.business_name_en ?? '',
     business_address: s.business_address ?? '',
     business_contact: s.business_contact ?? '',
+    pan_no: s.pan_no ?? '',
+    lw_serial: s.lw_serial ?? '',
     receipt_prefix: s.receipt_prefix ?? '',
     receipt_next: String(s.receipt_next ?? 1),
     receipt_padding: String(s.receipt_padding ?? 4),
-    receipt_footer: s.receipt_footer ?? '',
-    show_commission_on_receipt: s.show_commission_on_receipt === 1,
-    show_amount_in_words: s.show_amount_in_words === 1,
+    print_mode: s.print_mode === 'overlay' ? 'overlay' : 'full',
+    overlay_offset_x_mm: String(s.overlay_offset_x_mm ?? 0),
+    overlay_offset_y_mm: String(s.overlay_offset_y_mm ?? 0),
+    overlay_scale_pct: String(s.overlay_scale_pct ?? 100),
     paper_size: s.paper_size ?? 'custom',
     paper_width_mm: String(s.paper_width_mm ?? 210),
     paper_height_mm: String(s.paper_height_mm ?? 148),
@@ -113,20 +121,32 @@ function validate(f: FormState): Errors {
 
   if (!f.currency_symbol.trim()) errs.currency_symbol = 'Enter a currency symbol';
 
+  const scale = numOrNull(f.overlay_scale_pct);
+  if (scale === null || scale < 50 || scale > 200) {
+    errs.overlay_scale_pct = 'Enter a scale between 50 and 200 (%)';
+  }
+  for (const key of ['overlay_offset_x_mm', 'overlay_offset_y_mm'] as const) {
+    if (numOrNull(f[key]) === null) errs[key] = 'Enter a number (mm, decimals and negatives allowed)';
+  }
+
   return errs;
 }
 
 function buildPatch(f: FormState): Partial<Settings> {
   return {
     business_name: f.business_name.trim(),
+    business_name_en: f.business_name_en.trim(),
     business_address: f.business_address,
     business_contact: f.business_contact.trim(),
+    pan_no: f.pan_no.trim(),
+    lw_serial: f.lw_serial.trim(),
     receipt_prefix: f.receipt_prefix,
     receipt_next: Number(f.receipt_next.trim()),
     receipt_padding: Number(f.receipt_padding.trim()),
-    receipt_footer: f.receipt_footer,
-    show_commission_on_receipt: f.show_commission_on_receipt ? 1 : 0,
-    show_amount_in_words: f.show_amount_in_words ? 1 : 0,
+    print_mode: f.print_mode,
+    overlay_offset_x_mm: Number(f.overlay_offset_x_mm.trim()),
+    overlay_offset_y_mm: Number(f.overlay_offset_y_mm.trim()),
+    overlay_scale_pct: Number(f.overlay_scale_pct.trim()),
     paper_size: f.paper_size,
     paper_width_mm: Number(f.paper_width_mm.trim()),
     paper_height_mm: Number(f.paper_height_mm.trim()),
