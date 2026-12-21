@@ -59,7 +59,7 @@ release\TransportManagementSetup.exe
 |---|---|
 | `npm run dev` | Development mode (Vite HMR + Electron) |
 | `npm run typecheck` | TypeScript verification (both projects) |
-| `npm test` | 33 automated tests (run inside Electron so the native ABI matches) |
+| `npm test` | 35 automated tests (run inside Electron so the native ABI matches) |
 | `npm run build` | Production bundles (`dist/`) |
 | `npm run dist` | Full release pipeline incl. installer |
 | `npm run dist:quick` | Installer only (skips typecheck/tests) |
