@@ -76,10 +76,16 @@ Index: `idx_drivers_name (name)`
 | driver_name, driver_mobile | TEXT | snapshot |
 | loading_location, unloading_location | TEXT | |
 | goods_description, quantity | TEXT | |
-| freight_paise | INTEGER ≥0 | truck freight |
-| other_charges_paise | INTEGER ≥0 | |
+| receiver_name | TEXT | ticket: पाने वाले श्री (consignee) — **v2** |
+| goods_marks | TEXT | ticket: दाग (marks on goods) — **v2** |
+| rate_paise | INTEGER ≥0 | ticket: रेट (rate per unit) — **v2** |
+| freight_paise | INTEGER ≥0 | ticket: भाड़ा |
+| insurance_paise | INTEGER ≥0 | ticket किराया box: बीमा — **v2** |
+| mandi_charges_paise | INTEGER ≥0 | ticket किराया box: मंडी खर्च — **v2** |
+| foam_charges_paise | INTEGER ≥0 | ticket किराया box: फोम पत्र — **v2** |
+| other_charges_paise | INTEGER ≥0 | legacy bookings only (prints in the blank किराया row) |
 | commission_paise | INTEGER ≥0 | **your earnings — never in payable** |
-| total_payable_paise | INTEGER | `freight + other_charges` (commission excluded, always) |
+| total_payable_paise | INTEGER | `freight + insurance + mandi + foam + other_charges` (commission excluded, always) |
 | paid_paise | INTEGER | Σ payments |
 | balance_paise | INTEGER | `max(total_payable − paid, 0)` |
 | payment_status | TEXT | `pending` \| `partial` \| `paid` (derived from paid vs total) |
@@ -118,6 +124,20 @@ outstanding balance (clear error message otherwise).
 Stores all business/receipt/printing/backup preferences with application defaults, so a
 fresh database works immediately.
 
+Receipt/ticket keys (v2 — defaults are pre-filled with the original ticket's letterhead):
+
+| Key | Type | Purpose |
+|---|---|---|
+| `business_name` | text | Hindi company name (big yellow heading) |
+| `business_name_en` | text | English company name (`MAHARASHTRA HARIYANA TRANSPORT CO.`) |
+| `business_address` | text | red address band |
+| `business_contact` | text | phone numbers, one per line |
+| `pan_no` | text | yellow `Pan No.` band |
+| `lw_serial` | text | handwritten value in the `W` box |
+| `print_mode` | `full` \| `overlay` | Mode A (complete ticket) / Mode B (values only for pre-printed stationery) |
+| `overlay_offset_x_mm`, `overlay_offset_y_mm` | number | Mode B calibration offsets (mm, negatives allowed) |
+| `overlay_scale_pct` | number | Mode B print scale (50–200) |
+
 ### `audit_logs`
 | Column | Type | Notes |
 |---|---|---|
@@ -138,6 +158,11 @@ Index: `created_at`. Audit writing never breaks the main operation (best-effort 
 
 Migrations run at startup inside a transaction (`electron/db/connection.ts`), so old
 databases upgrade automatically and safely.
+
+| Version | Change |
+|---|---|
+| 1 | Initial schema (parties, trucks, drivers, bookings, payments, settings, audit_logs) |
+| 2 | Ticket replica columns on `bookings`: `receiver_name`, `goods_marks`, `rate_paise`, `insurance_paise`, `mandi_charges_paise`, `foam_charges_paise` (all `ADD COLUMN` with defaults — existing rows are untouched) |
 
 ## 3. Relationship diagram
 
