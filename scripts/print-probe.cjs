@@ -7,6 +7,9 @@ const path = require('path');
 const base = path.join(__dirname, '..', 'dist', 'electron', 'electron');
 
 app.whenReady().then(async () => {
+  // Running as `electron scripts/x.cjs` makes Electron use %APPDATA%\Electron —
+  // point userData at the real app folder before anything touches it.
+  app.setPath('userData', path.join(process.env.APPDATA, 'Transport Management'));
   const { openDatabase, getDbPath } = require(path.join(base, 'db', 'connection.js'));
   const backupSvc = require(path.join(base, 'services', 'backup.js'));
   const { registerIpc } = require(path.join(base, 'ipc.js'));
