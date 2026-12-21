@@ -19,7 +19,8 @@ export function recalcBookingMoney(bookingId: number): Booking {
       s: number;
     }
   ).s;
-  const total = b.freight_paise + b.other_charges_paise;
+  const total =
+    b.freight_paise + b.other_charges_paise + b.insurance_paise + b.mandi_charges_paise + b.foam_charges_paise;
   const balance = Math.max(total - paid, 0);
   const status = computePaymentStatus(total, paid);
   db.prepare(
@@ -61,7 +62,16 @@ function validateInput(input: BookingInput): void {
   if (!input.booking_date || !/^\d{4}-\d{2}-\d{2}$/.test(input.booking_date)) {
     throw new Error('Valid booking date is required');
   }
-  for (const key of ['freight_paise', 'other_charges_paise', 'commission_paise', 'advance_paise'] as const) {
+  for (const key of [
+    'freight_paise',
+    'other_charges_paise',
+    'commission_paise',
+    'advance_paise',
+    'insurance_paise',
+    'mandi_charges_paise',
+    'foam_charges_paise',
+    'rate_paise',
+  ] as const) {
     const v = input[key];
     if (v !== undefined && v !== null && (!Number.isInteger(v) || v < 0)) {
       throw new Error(`Invalid amount for ${key.replace('_paise', '')}`);
@@ -76,9 +86,12 @@ export function createBooking(input: BookingInput): Booking {
     const receiptNo = consumeReceiptNoTx();
     const freight = input.freight_paise ?? 0;
     const other = input.other_charges_paise ?? 0;
+    const insurance = input.insurance_paise ?? 0;
+    const mandi = input.mandi_charges_paise ?? 0;
+    const foam = input.foam_charges_paise ?? 0;
     const commission = input.commission_paise ?? 0;
     const advance = input.advance_paise ?? 0;
-    const total = freight + other;
+    const total = freight + other + insurance + mandi + foam;
     const balance = Math.max(total - advance, 0);
     const status = computePaymentStatus(total, advance);
     const info = db
@@ -89,7 +102,9 @@ export function createBooking(input: BookingInput): Booking {
           truck_id, truck_number, truck_owner_name, truck_owner_mobile,
           driver_id, driver_name, driver_mobile,
           loading_location, unloading_location, goods_description, quantity,
-          freight_paise, other_charges_paise, commission_paise,
+          receiver_name, goods_marks, rate_paise,
+          freight_paise, insurance_paise, mandi_charges_paise, foam_charges_paise,
+          other_charges_paise, commission_paise,
           total_payable_paise, paid_paise, balance_paise, payment_status, remarks
         ) VALUES (
           @receipt_no, @booking_date, @status,
@@ -97,7 +112,9 @@ export function createBooking(input: BookingInput): Booking {
           @truck_id, @truck_number, @truck_owner_name, @truck_owner_mobile,
           @driver_id, @driver_name, @driver_mobile,
           @loading_location, @unloading_location, @goods_description, @quantity,
-          @freight_paise, @other_charges_paise, @commission_paise,
+          @receiver_name, @goods_marks, @rate_paise,
+          @freight_paise, @insurance_paise, @mandi_charges_paise, @foam_charges_paise,
+          @other_charges_paise, @commission_paise,
           @total_payable_paise, @paid_paise, @balance_paise, @payment_status, @remarks
         )`
       )
@@ -120,7 +137,13 @@ export function createBooking(input: BookingInput): Booking {
         unloading_location: input.unloading_location?.trim() ?? '',
         goods_description: input.goods_description?.trim() ?? '',
         quantity: input.quantity?.trim() ?? '',
+        receiver_name: input.receiver_name?.trim() ?? '',
+        goods_marks: input.goods_marks?.trim() ?? '',
+        rate_paise: input.rate_paise ?? 0,
         freight_paise: freight,
+        insurance_paise: insurance,
+        mandi_charges_paise: mandi,
+        foam_charges_paise: foam,
         other_charges_paise: other,
         commission_paise: commission,
         total_payable_paise: total,
@@ -150,6 +173,9 @@ export function updateBooking(id: number, input: BookingInput): Booking {
   const tx = db.transaction(() => {
     const freight = input.freight_paise ?? 0;
     const other = input.other_charges_paise ?? 0;
+    const insurance = input.insurance_paise ?? 0;
+    const mandi = input.mandi_charges_paise ?? 0;
+    const foam = input.foam_charges_paise ?? 0;
     db.prepare(
       `UPDATE bookings SET
         booking_date = @booking_date,
@@ -159,7 +185,10 @@ export function updateBooking(id: number, input: BookingInput): Booking {
         driver_id = @driver_id, driver_name = @driver_name, driver_mobile = @driver_mobile,
         loading_location = @loading_location, unloading_location = @unloading_location,
         goods_description = @goods_description, quantity = @quantity,
-        freight_paise = @freight_paise, other_charges_paise = @other_charges_paise, commission_paise = @commission_paise,
+        receiver_name = @receiver_name, goods_marks = @goods_marks, rate_paise = @rate_paise,
+        freight_paise = @freight_paise, insurance_paise = @insurance_paise,
+        mandi_charges_paise = @mandi_charges_paise, foam_charges_paise = @foam_charges_paise,
+        other_charges_paise = @other_charges_paise, commission_paise = @commission_paise,
         remarks = @remarks,
         updated_at = datetime('now','localtime')
       WHERE id = @id`
@@ -182,7 +211,13 @@ export function updateBooking(id: number, input: BookingInput): Booking {
       unloading_location: input.unloading_location?.trim() ?? '',
       goods_description: input.goods_description?.trim() ?? '',
       quantity: input.quantity?.trim() ?? '',
+      receiver_name: input.receiver_name?.trim() ?? '',
+      goods_marks: input.goods_marks?.trim() ?? '',
+      rate_paise: input.rate_paise ?? 0,
       freight_paise: freight,
+      insurance_paise: insurance,
+      mandi_charges_paise: mandi,
+      foam_charges_paise: foam,
       other_charges_paise: other,
       commission_paise: input.commission_paise ?? 0,
       remarks: input.remarks?.trim() ?? '',
