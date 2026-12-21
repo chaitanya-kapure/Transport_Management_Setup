@@ -219,8 +219,9 @@ before printing real receipts.
 
 - All controls are reachable by `Tab`; forms submit with `Enter` where sensible.
 - Toasts confirm every action; destructive actions always ask for confirmation.
-- Dates display per your configured format; money always uses Indian digit grouping
-  (₹1,23,456.78).
+- Dates display per your configured format; money uses Indian digit grouping in the app
+  (₹1,23,456.78) — **on the printed ticket amounts appear plain** (e.g. `69120`), exactly
+  like the original stationery.
 - The app remembers nothing online — closing and reopening keeps all data locally.
 
 ## 13. Where my data lives
