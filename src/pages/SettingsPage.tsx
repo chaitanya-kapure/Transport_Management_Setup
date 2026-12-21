@@ -443,7 +443,7 @@ export default function SettingsPage() {
             </Select>
           </Field>
           <Field label="Calibration sheet" hint="Prints a test grid on the current paper size.">
-            <Button variant="secondary" onClick={() => navigate('/calibration')}>
+            <Button variant="secondary" onClick={() => navigate('/print-test')}>
               Open Calibration Page
             </Button>
           </Field>

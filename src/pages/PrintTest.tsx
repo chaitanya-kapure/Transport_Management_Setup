@@ -145,6 +145,17 @@ export default function PrintTest() {
   const textSamples = [8, 10, 12, 14];
   const gridCells = ['Top Left', 'Top Center', 'Top Right', 'Bottom Left', 'Bottom Center', 'Bottom Right'];
 
+  // Mode B (pre-printed stationery): show the sheet exactly where values will land
+  const overlay = settings.print_mode === 'overlay';
+  const overlayStyle: React.CSSProperties = overlay
+    ? {
+        transform: `translate(${settings.overlay_offset_x_mm}mm, ${settings.overlay_offset_y_mm}mm) scale(${
+          settings.overlay_scale_pct / 100
+        })`,
+        transformOrigin: 'top left',
+      }
+    : {};
+
   return (
     <div className="min-h-full">
       <div className="no-print px-8 pt-7">
@@ -209,6 +220,8 @@ export default function PrintTest() {
             minHeight: `${h}mm`,
             boxSizing: 'border-box',
             padding: `${mt}mm ${mr}mm ${mb}mm ${ml}mm`,
+            ...(overlay ? { background: 'transparent', boxShadow: 'none' } : {}),
+            ...overlayStyle,
           }}
         >
           {/* Border rectangle + corner markers */}
@@ -276,6 +289,14 @@ export default function PrintTest() {
                   {pt}pt — The quick brown fox jumps over the lazy dog · 0123456789 · ₹1,23,456.78
                 </p>
               ))}
+              <p style={{ fontSize: '10pt', lineHeight: 1.4, margin: '2mm 0 1mm' }}>
+                हिन्दी नमूना — महाराष्ट्र हरियाणा ट्रांसपोर्ट कं. · भेजने वाले श्री · पाने वाले श्री · कहां से / कहां तक ·
+                माल की जात · दाग · वजन · रेट · टोटल · एडवांस · किराया · भाड़ा · बीमा · मंडी खर्च · फोम पत्र · दिनांक ·
+                ट्रक नं. · ड्राइवर का मो.नं. · मोटार मालिक मो.नं. · मालिक की सही · गवाह · बाकी · टोटल
+              </p>
+              <p style={{ fontSize: '9pt', lineHeight: 1.4, margin: '0 0 1mm', color: '#c62828' }}>
+                ॥ जय माँ भन मोरीवाली की जय ॥ — (रैवर न्यायालय के अन्तर्गत) — लुज केला — टोटल 72120/- — TO PAY
+              </p>
             </div>
 
             {/* Alignment grid */}
