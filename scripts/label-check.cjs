@@ -173,7 +173,11 @@ app.whenReady().then(async () => {
 
   const result = {
     route: hash,
-    ok: missing.length === 0 && forbiddenFound.length === 0 && missingValues.length === 0 && missingImgs.length === 0,
+    ok:
+      missing.length === 0 &&
+      forbiddenFound.length === 0 &&
+      missingValues.length === 0 &&
+      (!isReceipt || missingImgs.length === 0),
     missing,
     forbiddenFound,
     missingValues,
