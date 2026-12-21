@@ -3,6 +3,7 @@ import type { Booking, Settings } from '../shared/types';
 import ganeshaImg from '../assets/ganesha.png';
 import truckImg from '../assets/truck.png';
 import flowersImg from '../assets/flowers.png';
+import whatsappImg from '../assets/whatsapp.png';
 
 /**
  * Exact replica of the client's original Maharashtra Haryana Transport Co.
@@ -12,14 +13,14 @@ import flowersImg from '../assets/flowers.png';
  *  - Blue frame + cream paper
  *  - Letterhead: religious line, "(रैवर न्यायालय के अन्तर्गत)", Ganesha + truck photos,
  *    yellow Hindi company name, indigo pill tagline, English name + tagline,
- *    WhatsApp numbers, L/W/No. box, red address band
+ *    WhatsApp icon + phone numbers, L/W/No. box, red address band
  *  - 4 form rows: ट्रक नं. / दिनांक boxes, भेजने वाले श्री / कहां से,
- *    पाने वाले श्री / कहां तक, मोटार मालिक मो.नं. / ड्राइवर का मो.नं.
+ *    पाने वाले श्री / कहां तक, मोटार मालिक मो.नं. / ड्रायवर का मो.नं.
  *  - Goods table (green headers: माल की जात | दाग | वजन | रेट | टोटल | एडवांस)
  *    with diagonal watermark + लुज केला flower art, plus red किराया box
  *    (भाड़ा / बीमा / मंडी खर्च / फोम पत्र / blank / एडवांस / टोटल)
  *  - Yellow "Pan No." band + red "TO PAY" + amount
- *  - Footer: मालिक की सही / गवाह / बाकी : <company> + vertical printer mark
+ *  - Footer: मालिक की सही / गवाह / वास्ते : <company in red> + vertical printer mark
  *
  * Print modes (Settings → Receipt & Print):
  *  - Mode A 'full'   : complete ticket (all fixed text printed)
