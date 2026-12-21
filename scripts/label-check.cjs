@@ -156,7 +156,6 @@ app.whenReady().then(async () => {
         lbl: cs('.tk-lbl'), ghead: cs('.g-h'), khead: cs('.k-lbl'),
         val: cs('.g-val'), kw: cs('.k-val'), footer: cs('.tk-footer'),
       }` : `null`},
-      printMode: ${isReceipt ? `localStorage.getItem('x') || ''` : `''`},
     });
   })()`);
 
@@ -171,14 +170,6 @@ app.whenReady().then(async () => {
   const missingImgs = ['whatsapp', 'ganesha', 'truck', 'flowers'].filter(
     (k) => !data.imgs.some((s) => s.includes(k))
   );
-
-  const printMode = (() => {
-    try {
-      return fs.existsSync(dbPath) ? null : null;
-    } catch {
-      return null;
-    }
-  })();
 
   const result = {
     route: hash,
