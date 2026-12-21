@@ -7,13 +7,20 @@ const path = require('path');
 const base = path.join(__dirname, '..', 'dist', 'electron', 'electron');
 
 app.whenReady().then(async () => {
-  const { openDatabase } = require(path.join(base, 'db', 'connection.js'));
+  const { openDatabase, getDbPath } = require(path.join(base, 'db', 'connection.js'));
   const backupSvc = require(path.join(base, 'services', 'backup.js'));
   const { registerIpc } = require(path.join(base, 'ipc.js'));
   const dbPath = path.join(app.getPath('userData'), 'transport.db');
   openDatabase(dbPath);
   backupSvc.initBackupService(app.getPath('userData'));
   registerIpc();
+  process.stdout.write('DB_PATH ' + getDbPath() + '\n');
+  try {
+    const row = require(path.join(base, 'db', 'connection.js')).getDb().prepare('SELECT id, receipt_no FROM bookings').all();
+    process.stdout.write('BOOKINGS ' + JSON.stringify(row) + '\n');
+  } catch (e) {
+    process.stdout.write('BOOKINGS_ERR ' + e.message + '\n');
+  }
 
   const hash = process.argv[2] || '#/receipt/1';
   const pdfOut = process.argv[3] || '';
