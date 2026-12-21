@@ -1,0 +1,185 @@
+# User Manual
+
+Transport Booking & Billing Management System — complete usage guide for the business
+owner and staff.
+
+---
+
+## 1. Getting started
+
+Launch **Transport Management** from the desktop shortcut. The left sidebar contains all
+modules:
+
+1. Dashboard · 2. New Booking · 3. All Bookings · 4. Parties / Customers ·
+5. Trucks & Drivers · 6. Payments · 7. Reports · 8. Backup & Restore · 9. Settings
+
+**First-time setup:** open **Settings** and fill in Business Information (name, address,
+contact) and Receipt Numbering — these print on every receipt.
+
+## 2. Dashboard
+
+Shows live figures calculated from the database (nothing is hardcoded):
+
+- **Summary cards:** Total / Today's / This Month's Bookings, Total Freight, Total
+  Commission, Pending Payments, Received Payments.
+- **Monthly Booking Statistics** bar chart and **Monthly Commission Summary**.
+- **Recent Bookings** (click a row to open its receipt) and **Recent Transactions**.
+- **Quick actions:** *New Booking*, *View All Bookings*.
+
+With no data, a welcome screen offers a direct link to create the first booking.
+
+## 3. New Booking
+
+Route: **New Booking** (or *Edit* from All Bookings).
+
+| Section | Fields |
+|---|---|
+| Booking Info | Receipt No (auto-assigned, preview shown), Booking Date, Status |
+| Party | Name\*, Mobile, Address — pick an existing party from the dropdown to auto-fill mobile/address |
+| Truck | Truck No\*, Owner Name, Owner Mobile — pick a saved truck to auto-fill owner details |
+| Driver | Driver Name, Driver Mobile — pick a saved driver to auto-fill mobile |
+| Transport | Loading Location, Unloading Location, Goods Description, Quantity/Weight |
+| Financial | Total Truck Freight\*, Other Charges, Commission, Advance Payment (+ method), auto-calculated **Total Payable** and **Balance** |
+| Remarks | Free text (printed on the receipt) |
+
+**Money rules**
+
+- Enter amounts in rupees; they are stored as exact integer paise (no rounding errors).
+- `Total Payable = Freight + Other Charges` — **Commission is never included**; it is your
+  internal earnings and is stored/reported separately.
+- `Balance = Total Payable − Advance/Received`.
+
+**Buttons**
+
+- **Save Booking** — saves and returns to the booking list.
+- **Save & Generate Receipt** — saves and opens the receipt preview.
+- **Save & Print** — saves, opens the receipt and sends it to the print dialog.
+- **Reset Form** — clears the form (asks for confirmation if you have unsaved edits).
+
+**Validation:** required party name, truck number, valid date, valid amounts, valid 10-digit
+Indian mobile numbers, duplicate receipt numbers are impossible (the counter is atomic).
+Errors appear inline and as toast messages; your input is never discarded on failure.
+
+## 4. Receipt (preview & printing) — the most important screen
+
+Opened from any booking (row action *View/Receipt*, dashboard row click, or after save).
+
+- The preview shows **exactly** what will be printed, on the exact paper size.
+- **Toolbar:** printer selection (or *System default*), number of copies, paper dimensions
+  readout (`W × H mm`), **Print**, **Save PDF**.
+- Print/PDF results are reported from the actual print callback — success is only claimed
+  when the print job really completed; failures (no printer, cancelled job) show an
+  explicit message.
+- Previous receipts can be reprinted any number of times from **All Bookings**.
+
+### Receipt layout assumptions — please confirm
+
+> ⚠️ The reference photographs of the client's handwritten receipt were **not available**
+> in the project workspace. The template was therefore built from the **conventional
+> Indian Lorry Receipt (LR) format** used by transport businesses, and every label is
+> plain, easily editable text in `src/receipt/ReceiptTemplate.tsx`.
+
+Current structure (top → bottom):
+
+1. **Letterhead** — business name (centred, large), address, contact number.
+2. **Heading band** — `LORRY RECEIPT` (left) · `Receipt No` + `Date` (right).
+3. **Details table** — From (Loading) / To (Unloading) · Truck No / Truck Owner ·
+   Driver Name / Driver Mobile · Party (Consignor) / Party Mobile · Party Address ·
+   Goods Description / Quantity-Weight · Remarks.
+4. **Amounts table** — Particulars | Amount (₹): Total Truck Freight, Other Charges,
+   **Total Payable**, Less: Advance/Received, **Balance Amount**.
+5. **Amount in words** + Payment Status + **Commission (Office)** row (toggleable).
+6. **Footer** — "Received with thanks", configurable footer text, `For <Business>` and
+   *Authorised Signatory* line.
+
+**Please confirm against the original photographs:** the exact headings (e.g. whether the
+business uses "LORRY RECEIPT", "TRANSPORT RECEIPT", "गाडी पावती"…), field order/labels, and
+whether extra boxes exist (e.g. *LR No.*, *Delivery date*, *Through*). Any label can be
+changed in minutes — see §8.
+
+## 5. All Bookings
+
+- **Search** by bill number, party, truck or driver (debounced).
+- **Filters:** From/To dates, Payment Status (pending/partial/paid), *Include archived*.
+- **Sortable columns** (click a header), **pagination** (25 per page), **CSV export**.
+- **Row actions:** View receipt · Edit · Receipt · Delete (archive, with confirmation) ·
+  Restore (when *Include archived* is on).
+
+Deletion is a **soft delete** — records are archived, never silently destroyed, and can be
+restored.
+
+## 6. Parties / Customers
+
+Add / edit / search parties; **View History** shows total freight, total commission and
+outstanding balance plus every booking of that party. Archiving hides a party from new
+bookings without deleting history. Selecting a party in New Booking auto-fills mobile and
+address.
+
+## 7. Trucks & Drivers
+
+Two tabs with identical controls (search, include archived, add/edit, history):
+
+- **Trucks:** registration number (auto-uppercased, unique), owner name/mobile.
+- **Drivers:** name, mobile, optional associated truck.
+
+Both are selectable in the New Booking form to auto-fill their details.
+
+## 8. Payments
+
+- **Summary cards:** Outstanding Total, Pending Count, Received This Month, Total Received.
+- **Pending Payments** table → **Record Payment** per booking: date, amount (prefilled
+  with the balance), method (Cash/UPI/Bank Transfer/Other), remarks.
+  - Paying more than the outstanding balance is **blocked** (with a clear message) unless
+    you intentionally record an adjustment via remarks on a corrected booking.
+- **Payment History:** pick any booking to see all payments; a payment can be deleted
+  (confirmed) — the booking balance and status recalculate automatically.
+- Statuses: `pending` (nothing received) → `partial` → `paid`.
+
+## 9. Reports
+
+Pick one of the **10 reports** (Daily/Weekly/Monthly/Yearly bookings, Commission, Freight,
+Payments, Pending Payments, Party-wise, Truck-wise), set **From → To**, then **Run Report**.
+
+- Results table with a totals row (all figures from real data).
+- **Export CSV**, **Print**, **Save PDF** (uses your configured paper size/margins).
+- Filters/toolbar are excluded from printing.
+
+## 10. Backup & Restore
+
+See **[BACKUP_RESTORE_GUIDE.md](BACKUP_RESTORE_GUIDE.md)** for the full procedure.
+Summary: **Backup Now** (default folder or choose one), a list of existing backups with
+*Restore* (validated + confirmed + automatic safety backup), and settings for automatic
+daily backup, backup-on-exit, custom folder and retention count.
+
+## 11. Settings
+
+| Group | Fields |
+|---|---|
+| Business Information | Name, Address, Contact (printed on receipts) |
+| Receipt Numbering | Prefix (e.g. `TR-`), next number, padding (4 → `TR-0001`) |
+| Receipt Content | Footer text, *show commission*, *show amount in words* |
+| Paper & Printing | Paper size (A4/A5/Letter/custom W×H mm), landscape, margins (mm), default printer, default copies |
+| Format | Currency symbol (₹), date format (DD/MM/YYYY, YYYY-MM-DD, MM/DD/YYYY) |
+
+**Print calibration:** open **Settings → Print Calibration** (or `/print-test`) — it prints
+a bordered test page with corner markers, a 1 cm ruler and text samples. If the border is
+clipped or misaligned, adjust margins/paper size in Settings and re-test before printing
+real receipts.
+
+## 12. Keyboard & UX notes
+
+- All controls are reachable by `Tab`; forms submit with `Enter` where sensible.
+- Toasts confirm every action; destructive actions always ask for confirmation.
+- Dates display per your configured format; money always uses Indian digit grouping
+  (₹1,23,456.78).
+- The app remembers nothing online — closing and reopening keeps all data locally.
+
+## 13. Where my data lives
+
+| Data | Path |
+|---|---|
+| Database | `%APPDATA%\Transport Management\transport.db` |
+| Backups | `%APPDATA%\Transport Management\backups\` (or your configured folder) |
+| Crash log | `%APPDATA%\Transport Management\crash.log` |
+
+Copying `transport.db` (with the app closed) is a valid manual backup.

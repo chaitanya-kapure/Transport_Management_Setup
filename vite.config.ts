@@ -21,9 +21,4 @@ export default defineConfig({
     outDir: 'dist/renderer',
     emptyOutDir: true,
   },
-  test: {
-    environment: 'node',
-    include: ['tests/**/*.test.ts'],
-    testTimeout: 20000,
-  },
 } as any);

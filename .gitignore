@@ -1,0 +1,13 @@
+# Dependencies (native binaries exceed GitHub limits — reinstall with `npm install`)
+node_modules/
+
+# Build outputs
+dist/
+release/
+
+# Logs
+*.log
+
+# OS / editor noise
+.DS_Store
+Thumbs.db

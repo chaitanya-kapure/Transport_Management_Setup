@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Print / receipt styles ---------- */
+
+.no-print {
+  display: none !important;
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* The receipt itself is printed from a dedicated route; page geometry is
+   injected per-settings as an inline <style> using @page. */
+.receipt-page {
+  background: #fff;
+  color: #000;
+  margin: 0 auto;
+  padding: 0;
+}
+
+.receipt-paper {
+  background: #fff;
+  color: #000;
+  font-family: "Segoe UI", "Arial", sans-serif;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.15);
+}
+
+@media print {
+  .receipt-paper {
+    box-shadow: none;
+  }
+}
+
+/* Native-ish scrollbars for the data tables */
+.thin-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}

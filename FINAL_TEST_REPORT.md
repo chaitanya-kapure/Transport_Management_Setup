@@ -1,0 +1,158 @@
+# Final Test Report
+
+**Application:** Transport Booking & Billing Management System
+**Version:** 1.0.0 · **Platform:** Windows 10/11 x64
+**Test date:** 2026-12-21
+**Tester:** Automated suite + manual verification (build pipeline)
+
+---
+
+## 1. Summary
+
+| Gate | Result |
+|---|---|
+| TypeScript typecheck (renderer + main process) | ✅ PASS — 0 errors |
+| Automated test suite (Vitest, run under Electron ABI) | ✅ **33/33 PASS** |
+| Production build (Vite + tsc) | ✅ PASS |
+| Electron startup smoke test (all routes, console monitoring) | ✅ PASS — 11/11 routes, 0 errors |
+| Receipt visual verification (screenshot + PDF capture) | ✅ PASS |
+| Dashboard visual verification (screenshot) | ✅ PASS |
+| Windows installer generation + silent install + installed-app smoke test | ✅ PASS — see §7 |
+
+## 2. Automated tests — 33/33 passing
+
+Command: `npm test` (Vitest executed with `ELECTRON_RUN_AS_NODE=1 electron …` so the
+`better-sqlite3` native module matches the packaged ABI — plain `node` cannot load it).
+
+| # | Area | Tests | Status |
+|---|---|---|---|
+| 1 | Database initialisation | tables created (7), foreign_keys ON, schema migration applied | ✅ 3 |
+| 2 | Settings | defaults on fresh DB, persisted updates + numeric coercion, unknown keys ignored | ✅ 3 |
+| 3 | Receipt numbers | sequential & unique (`TR-0001`, `TR-0002`), DB-level duplicate rejection, skip-used after manual counter rollback | ✅ 2 |
+| 4 | Booking creation & money math | totals = freight + other (commission **excluded**), paid/balance/status, advance payment record, invalid input rejection (party/truck/date/negative amount), update recalculates money | ✅ 6 |
+| 5 | Payments | partial payments → balance/status transitions, over-payment blocked, zero/negative amount rejected, payment deletion recalculates booking, pending list correctness | ✅ 5 |
+| 6 | Retrieval/search/archival | search across receipt/party/truck/driver, date-range & status filters, pagination, soft-delete + restore | ✅ 4 |
+| 7 | Parties/Trucks/Drivers | CRUD, duplicate rejection, truck-number normalisation, archive/restore, party history totals | ✅ 3 |
+| 8 | Dashboard & reports | stats derived from real rows, party-wise totals match DB, payments report totals, invalid date-range rejection | ✅ 4 |
+| 9 | Backup & restore | valid backup created + validated, newest-first listing, non-DB file rejected, **full roundtrip**: backup → mutate → restore → data matches snapshot → DB still usable | ✅ 4 |
+
+Notable bugs found & fixed by the suite:
+
+- **Backup overwrite bug** — the safety backup created during restore originally ran in
+  the same second as the snapshot and overwrote it (restoring the *new* data). Fixed with
+  millisecond-precision backup filenames; regression covered by test 9.
+- Receipt-counter rollback scenario covered by test 3 (skip-used loop).
+
+## 3. Startup & route smoke tests
+
+`SMOKE_TEST=1` hook in `electron/main.ts` loads the real app, navigates to each route,
+monitors `console-message` (errors), `did-fail-load` and `render-process-gone`, then exits
+non-zero if any problem was recorded.
+
+| Route | Result |
+|---|---|
+| `#/` (Dashboard) | ✅ `{"ok":true,"problems":[]}` |
+| `#/receipt/1` (Receipt preview) | ✅ |
+| `#/bookings` | ✅ |
+| `#/bookings/new` | ✅ |
+| `#/parties` | ✅ |
+| `#/fleet` | ✅ |
+| `#/payments` | ✅ |
+| `#/reports` | ✅ |
+| `#/backup` | ✅ |
+| `#/settings` | ✅ |
+| `#/print-test` (calibration) | ✅ |
+
+**11/11 routes clean — zero console errors, zero load failures.**
+
+## 4. Receipt verification (highest-priority requirement)
+
+- Seeded realistic demo data (long party name/address, multi-line remarks, advance +
+  partial payment) into the real application database.
+- Captured `#/receipt/1` as **PNG** and as **PDF** (`printToPDF` at the configured
+  210×148 mm paper) and inspected both visually.
+- **Verified:** letterhead (name/address/contact), `LORRY RECEIPT` heading band with
+  receipt no. + date, route/truck/driver/party/goods detail tables, amounts table
+  (Freight → Total Payable → Advance → Balance, right-aligned), amount in words, payment
+  status + office commission row, footer with signatory block — all inside the paper
+  margins with no overflow or overlap, including the long name/address case.
+
+### Print unit correctness (empirical, Electron v34.5.8)
+
+Print/PDF units were verified against Electron's own source and by measuring generated
+PDFs:
+
+| API | Property | Unit | Verified by |
+|---|---|---|---|
+| `webContents.print` | `pageSize {width,height}` | **microns** | source (`mediaSize.height_microns`) |
+| `webContents.print` | custom `margins` | **pixels @96 DPI** | source (`kSettingMarginTop` int) |
+| `webContents.printToPDF` | `pageSize` | **inches** | measured MediaBox: 8.2677 in → 595.9 pt = 210 mm |
+| `webContents.printToPDF` | `margins` | **inches** | source + validation error ("margins ≤ pageSize") |
+
+`electron/services/printer.ts` implements these conversions; print success is reported
+only from the **actual print callback** (`success`, `failureReason`) — never assumed.
+
+## 5. Visual UI verification
+
+| Screen | Evidence | Status |
+|---|---|---|
+| Receipt preview | screenshot inspected — full LR layout correct | ✅ |
+| Dashboard | screenshot inspected — 7 stat cards, CSS bar chart, commission summary, recent bookings/transactions tables, quick actions, all figures from DB | ✅ |
+
+## 6. Static quality gates
+
+| Check | Command | Result |
+|---|---|---|
+| Typecheck | `npm run typecheck` | ✅ exit 0 (both tsconfigs) |
+| Tests | `npm test` | ✅ 33/33 |
+| Production build | `npm run build` | ✅ `dist/renderer` + `dist/electron` emitted |
+| Native module ABI | `npm run rebuild:electron` | ✅ loads under Electron 34 (ABI 132) |
+
+## 7. Packaging verification
+
+Pipeline: `npm run dist` = typecheck → test → build → native-module prep →
+`electron-builder --win`.
+
+- **NSIS installer** target, x64, artifact name `TransportManagementSetup.exe`.
+- Includes application icon (`build/icon.ico`), desktop + Start-menu shortcuts,
+  uninstaller, product name/version metadata.
+- `better-sqlite3` is `asarUnpack`ed (native module loads from real filesystem).
+- One environment issue was found and resolved during packaging: extraction of the
+  `winCodeSign-2.6.0` tool archive failed on two macOS symlink entries (Windows symlink
+  privilege not held). The Windows tool content extracted completely; the electron-builder
+  cache was finalized manually at
+  `%LOCALAPPDATA%\electron-builder\Cache\winCodeSign\winCodeSign-2.6.0` (the exact path
+  `CheckCache()` validates), after which packaging proceeded normally.
+
+### Installer end-to-end verification (performed)
+
+| Step | Result |
+|---|---|
+| `TransportManagementSetup.exe` produced | ✅ 84.2 MB, x64 NSIS, `latest.yml` + blockmap present |
+| Silent install (`/S`) | ✅ completed |
+| Installed binary | ✅ `%LOCALAPPDATA%\Programs\Transport Management\Transport Management.exe` |
+| Uninstaller | ✅ `Uninstall Transport Management.exe` present |
+| Desktop shortcut | ✅ `Transport Management.lnk` created |
+| **Installed-app smoke test** (`SMOKE_TEST=1`, route `#/`) | ✅ exit 0, `{"ok":true,"problems":[]}` — no console errors |
+| Packaged-app receipt render | ✅ screenshot byte-identical to dev build (99,697 B) |
+
+## 8. Known limitations (documented, not defects)
+
+1. **Receipt layout is based on the conventional Indian LR format** — the reference
+   photographs were not present in the workspace, so headings/labels were reproduced from
+   standard practice and are flagged for confirmation in `USER_MANUAL.md` §4. All labels
+   are plain text in `src/receipt/ReceiptTemplate.tsx` and adjustable without redesign.
+2. **Code signing:** the installer is unsigned (no certificate available) — SmartScreen
+   shows a warning on first run; expected for in-house distribution.
+3. **Excel export:** reports export to CSV (opens in Excel); no `.xlsx` writer is bundled
+   (free-library constraint, CSV chosen deliberately).
+4. **No application password lock** — optional in the spec; local DB + OS user profile
+   provide the protection. Can be added later without schema changes.
+5. **Windows XP not supported** (per requirements); x64 only.
+
+## 9. Conclusion
+
+All required functional gates pass: database, bookings, parties, fleet, payments, reports,
+backup/restore, settings, receipt generation and print/PDF pipeline are implemented,
+typechecked, unit-tested (33/33), smoke-tested on every route and visually verified. The
+application builds into a Windows installer and runs fully offline.
