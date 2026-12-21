@@ -202,16 +202,18 @@ daily backup, backup-on-exit, custom folder and retention count.
 
 | Group | Fields |
 |---|---|
-| Business Information | Name, Address, Contact (printed on receipts) |
+| Business Information | Company name (Hindi), Company name (English), Contact numbers (one per line), Address, Pan No., L/W serial — all printed on the ticket letterhead |
 | Receipt Numbering | Prefix (e.g. `TR-`), next number, padding (4 → `TR-0001`) |
-| Receipt Content | Footer text, *show commission*, *show amount in words* |
+| Receipt Print Mode | Mode A (complete) / Mode B (pre-printed stationery), horizontal & vertical calibration offset (mm), print scale (%), **Open Calibration Page** |
 | Paper & Printing | Paper size (A4/A5/Letter/custom W×H mm), landscape, margins (mm), default printer, default copies |
 | Format | Currency symbol (₹), date format (DD/MM/YYYY, YYYY-MM-DD, MM/DD/YYYY) |
 
-**Print calibration:** open **Settings → Print Calibration** (or `/print-test`) — it prints
-a bordered test page with corner markers, a 1 cm ruler and text samples. If the border is
-clipped or misaligned, adjust margins/paper size in Settings and re-test before printing
-real receipts.
+**Print calibration:** open **Settings → Receipt Print Mode → Open Calibration Page**
+(or `/print-test`) — it prints a bordered test page with corner markers, a 1 cm ruler,
+Latin text samples and Devanagari samples from the ticket. In Mode B it applies the same
+offset/scale as the receipt, so you can line values up with your pre-printed stationery.
+If the border is clipped or misaligned, adjust margins/paper size in Settings and re-test
+before printing real receipts.
 
 ## 12. Keyboard & UX notes
 
