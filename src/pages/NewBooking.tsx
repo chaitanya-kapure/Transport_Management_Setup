@@ -32,13 +32,19 @@ interface Form {
   loading_location: string;
   unloading_location: string;
   goods_description: string;
+  goods_marks: string;
   quantity: string;
-  freight: string; // rupees
-  other_charges: string; // rupees
+  rate: string; // rupees per unit (receipt: रेट)
+  freight: string; // rupees (receipt: भाड़ा)
+  insurance: string; // rupees (receipt: बीमा)
+  mandi_charges: string; // rupees (receipt: मंडी खर्च)
+  foam_charges: string; // rupees (receipt: फोम पत्र)
+  other_charges: string; // rupees (legacy bookings only)
   commission: string; // rupees
   advance: string; // rupees (create only)
   advance_method: PaymentMethod;
   remarks: string;
+  receiver_name: string; // receipt: पाने वाले श्री
 }
 
 function emptyForm(): Form {
@@ -59,13 +65,19 @@ function emptyForm(): Form {
     loading_location: '',
     unloading_location: '',
     goods_description: '',
+    goods_marks: '',
     quantity: '',
+    rate: '',
     freight: '0',
+    insurance: '',
+    mandi_charges: '',
+    foam_charges: '',
     other_charges: '',
     commission: '',
     advance: '',
     advance_method: 'Cash',
     remarks: '',
+    receiver_name: '',
   };
 }
 
@@ -87,13 +99,19 @@ function fromBooking(b: Booking): Form {
     loading_location: b.loading_location,
     unloading_location: b.unloading_location,
     goods_description: b.goods_description,
+    goods_marks: b.goods_marks,
     quantity: b.quantity,
+    rate: paiseToInput(b.rate_paise),
     freight: paiseToInput(b.freight_paise) || '0',
+    insurance: paiseToInput(b.insurance_paise),
+    mandi_charges: paiseToInput(b.mandi_charges_paise),
+    foam_charges: paiseToInput(b.foam_charges_paise),
     other_charges: paiseToInput(b.other_charges_paise),
     commission: paiseToInput(b.commission_paise),
     advance: '',
     advance_method: 'Cash',
     remarks: b.remarks,
+    receiver_name: b.receiver_name,
   };
 }
 
@@ -220,8 +238,11 @@ export default function NewBooking() {
   // ---------- live calculations ----------
   const freightPaise = toPaise(form.freight);
   const otherPaise = toPaise(form.other_charges);
+  const insurancePaise = toPaise(form.insurance);
+  const mandiPaise = toPaise(form.mandi_charges);
+  const foamPaise = toPaise(form.foam_charges);
   const commissionPaise = toPaise(form.commission);
-  const totalPayablePaise = freightPaise + otherPaise;
+  const totalPayablePaise = freightPaise + otherPaise + insurancePaise + mandiPaise + foamPaise;
   const advancePaise = toPaise(form.advance);
   const paidPaise = isEdit ? receivedPaise : advancePaise;
   const balancePaise = totalPayablePaise - paidPaise;
@@ -242,6 +263,10 @@ export default function NewBooking() {
     else if (!isValidAmount(form.freight)) errs.freight = amountMsg;
 
     if (!isValidAmount(form.other_charges)) errs.other_charges = amountMsg;
+    if (!isValidAmount(form.insurance)) errs.insurance = amountMsg;
+    if (!isValidAmount(form.mandi_charges)) errs.mandi_charges = amountMsg;
+    if (!isValidAmount(form.foam_charges)) errs.foam_charges = amountMsg;
+    if (!isValidAmount(form.rate)) errs.rate = amountMsg;
     if (!isValidAmount(form.commission)) errs.commission = amountMsg;
     if (!isEdit && !isValidAmount(form.advance)) errs.advance = amountMsg;
 
@@ -282,10 +307,16 @@ export default function NewBooking() {
       loading_location: form.loading_location.trim(),
       unloading_location: form.unloading_location.trim(),
       goods_description: form.goods_description.trim(),
+      goods_marks: form.goods_marks.trim(),
       quantity: form.quantity.trim(),
+      rate_paise: toPaise(form.rate),
       freight_paise: freightPaise,
+      insurance_paise: insurancePaise,
+      mandi_charges_paise: mandiPaise,
+      foam_charges_paise: foamPaise,
       other_charges_paise: otherPaise,
       commission_paise: commissionPaise,
+      receiver_name: form.receiver_name.trim(),
       remarks: form.remarks.trim(),
     };
 
