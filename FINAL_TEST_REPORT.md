@@ -123,7 +123,9 @@ only from the **actual print callback** (`success`, `failureReason`) — never a
 
 | Screen | Evidence | Status |
 |---|---|---|
-| Receipt preview | screenshot inspected — full LR layout correct | ✅ |
+| Receipt preview — Mode A | screenshot inspected — original-ticket replica matches the supplied photograph | ✅ |
+| Receipt preview — Mode B (overlay) | screenshot inspected — values-only output at correct positions with offset applied | ✅ |
+| Receipt PDF (both modes) | 1 page each, inspected structurally + visually | ✅ |
 | Dashboard | screenshot inspected — 7 stat cards, CSS bar chart, commission summary, recent bookings/transactions tables, quick actions, all figures from DB | ✅ |
 
 ## 6. Static quality gates
@@ -131,7 +133,7 @@ only from the **actual print callback** (`success`, `failureReason`) — never a
 | Check | Command | Result |
 |---|---|---|
 | Typecheck | `npm run typecheck` | ✅ exit 0 (both tsconfigs) |
-| Tests | `npm test` | ✅ 33/33 |
+| Tests | `npm test` | ✅ 35/35 |
 | Production build | `npm run build` | ✅ `dist/renderer` + `dist/electron` emitted |
 | Native module ABI | `npm run rebuild:electron` | ✅ loads under Electron 34 (ABI 132) |
 
@@ -165,10 +167,15 @@ Pipeline: `npm run dist` = typecheck → test → build → native-module prep �
 
 ## 8. Known limitations (documented, not defects)
 
-1. **Receipt layout is based on the conventional Indian LR format** — the reference
-   photographs were not present in the workspace, so headings/labels were reproduced from
-   standard practice and are flagged for confirmation in `USER_MANUAL.md` §4. All labels
-   are plain text in `src/receipt/ReceiptTemplate.tsx` and adjustable without redesign.
+1. **Receipt is a replica built from a photograph** — a few items could not be read with
+   certainty and are flagged for the client in `USER_MANUAL.md` §4: the religious line
+   (`॥ जय माँ भन मोरीवाली की जय ॥`), the meaning of the handwritten `W` (`15035.`) value,
+   and the omitted WhatsApp icon. They are plain text/settings and adjustable without
+   redesign.
+2. **Physical-printer alignment is untested** — no printer is attached in this
+   environment. Screen, print preview and PDF are verified; paper alignment (especially
+   Mode B on pre-printed stock) must be confirmed by the user with the `/print-test`
+   calibration page and the Settings offsets.
 2. **Code signing:** the installer is unsigned (no certificate available) — SmartScreen
    shows a warning on first run; expected for in-house distribution.
 3. **Excel export:** reports export to CSV (opens in Excel); no `.xlsx` writer is bundled
