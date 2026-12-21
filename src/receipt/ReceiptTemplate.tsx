@@ -228,15 +228,15 @@ export default function ReceiptTemplate({
               </tr>
               <tr>
                 <td className="k-lbl fx-block">बीमा</td>
-                <td className="k-val">{amt(booking.insurance_paise)}</td>
+                <td className="k-val">{booking.insurance_paise > 0 ? amt(booking.insurance_paise) : ''}</td>
               </tr>
               <tr>
                 <td className="k-lbl fx-block">मंडी खर्च</td>
-                <td className="k-val">{amt(booking.mandi_charges_paise)}</td>
+                <td className="k-val">{booking.mandi_charges_paise > 0 ? amt(booking.mandi_charges_paise) : ''}</td>
               </tr>
               <tr>
                 <td className="k-lbl fx-block">फोम पत्र</td>
-                <td className="k-val">{amt(booking.foam_charges_paise)}</td>
+                <td className="k-val">{booking.foam_charges_paise > 0 ? amt(booking.foam_charges_paise) : ''}</td>
               </tr>
               <tr>
                 <td className="k-lbl fx-block">&nbsp;</td>
