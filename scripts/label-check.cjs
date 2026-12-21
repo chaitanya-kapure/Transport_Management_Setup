@@ -7,7 +7,6 @@
 //        npx electron scripts/label-check.cjs "#/bookings/new"
 const { app, BrowserWindow } = require('electron');
 const path = require('path');
-const fs = require('fs');
 
 const base = path.join(__dirname, '..', 'dist', 'electron', 'electron');
 
