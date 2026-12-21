@@ -568,11 +568,11 @@ export default function NewBooking() {
           </Field>
         </Section>
 
-        {/* 6. Financial */}
+        {/* 6. Financial — किराया box */}
         <section className="rounded-lg border border-slate-200 bg-white p-5">
-          <h2 className="mb-4 text-base font-semibold text-slate-900">Financial</h2>
+          <h2 className="mb-4 text-base font-semibold text-slate-900">Freight &amp; Charges (किराया)</h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <Field label="Total Truck Freight (₹)" required error={errors.freight}>
+            <Field label="Freight — भाड़ा (₹)" required error={errors.freight}>
               <Input
                 inputMode="decimal"
                 value={form.freight}
@@ -580,14 +580,40 @@ export default function NewBooking() {
                 placeholder="0"
               />
             </Field>
-            <Field label="Other Charges (₹)" error={errors.other_charges}>
+            <Field label="Insurance — बीमा (₹)" error={errors.insurance}>
               <Input
                 inputMode="decimal"
-                value={form.other_charges}
-                onChange={(e) => update({ other_charges: e.target.value })}
+                value={form.insurance}
+                onChange={(e) => update({ insurance: e.target.value })}
                 placeholder="0"
               />
             </Field>
+            <Field label="Mandi Charge — मंडी खर्च (₹)" error={errors.mandi_charges}>
+              <Input
+                inputMode="decimal"
+                value={form.mandi_charges}
+                onChange={(e) => update({ mandi_charges: e.target.value })}
+                placeholder="0"
+              />
+            </Field>
+            <Field label="Foam Sheet Charge — फोम पत्र (₹)" error={errors.foam_charges}>
+              <Input
+                inputMode="decimal"
+                value={form.foam_charges}
+                onChange={(e) => update({ foam_charges: e.target.value })}
+                placeholder="0"
+              />
+            </Field>
+            {isEdit && form.other_charges !== '' && (
+              <Field label="Other Charges (₹) — legacy" error={errors.other_charges}>
+                <Input
+                  inputMode="decimal"
+                  value={form.other_charges}
+                  onChange={(e) => update({ other_charges: e.target.value })}
+                  placeholder="0"
+                />
+              </Field>
+            )}
             <Field
               label="Commission (₹)"
               error={errors.commission}
@@ -638,7 +664,7 @@ export default function NewBooking() {
               <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">
                 {formatMoney(totalPayablePaise)}
               </p>
-              <p className="mt-0.5 text-xs text-slate-500">Freight + other charges</p>
+              <p className="mt-0.5 text-xs text-slate-500">Freight + किराया charges</p>
             </div>
             <div>
               <p className="text-xs font-medium uppercase tracking-wide text-green-800">
