@@ -49,10 +49,12 @@ export default function ReceiptTemplate({
   const total = booking.total_payable_paise;
   const toPay = booking.balance_paise; // balance = what remains "TO PAY"
 
-  // 2026-11-03 → 0 3 1 1 2 0 2 6 (DD MM YYYY boxes, as on the original)
+  // 2026-11-03 → [0,3,/,1,1,/,2,0,2,6] (DD/MM/YYYY boxes, as on the original)
   const [y, m, d] = (booking.booking_date || '').split('-');
   const dateCells =
-    y && m && d ? [...d, ...m, ...y].slice(0, 8) : ['','','','','','','',''];
+    y && m && d && y.length === 4 && m.length === 2 && d.length === 2
+      ? [d[0], d[1], '/', m[0], m[1], '/', y[0], y[1], y[2], y[3]]
+      : ['', '', '/', '', '', '/', '', '', '', ''];
 
   const phoneLines = (settings.business_contact || '')
     .split(/[\n,]/)
@@ -131,7 +133,7 @@ export default function ReceiptTemplate({
             <span className="tk-lbl">दिनांक :</span>
             <span className="tk-dates">
               {dateCells.map((c, i) => (
-                <span className={`tk-dbox${i === 2 || i === 5 ? ' sep' : ''}`} key={i}>
+                <span className={`tk-dbox${c === '/' ? ' sep' : ''}`} key={i}>
                   {c}
                 </span>
               ))}
