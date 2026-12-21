@@ -14,9 +14,12 @@
 | TypeScript typecheck (renderer + main process) | ✅ PASS — 0 errors |
 | Automated test suite (Vitest, run under Electron ABI) | ✅ **35/35 PASS** |
 | Production build (Vite + tsc) | ✅ PASS |
-| Electron startup smoke test (all routes, console monitoring) | ✅ PASS — 11/11 routes, 0 errors |
+| Electron startup smoke test (all routes, console monitoring) | ✅ PASS — **12/12 routes**, 0 errors |
 | Receipt replica verification (Mode A screenshot + PDF) | ✅ PASS — see §4 |
 | Pre-printed stationery mode (Mode B screenshot + PDF) | ✅ PASS — values only, 1 page |
+| **Rendered-label audit** (`scripts/label-check.cjs`) | ✅ PASS — 31/31 ticket labels, 0 forbidden labels, new/edit form routes clean |
+| Booking form §7 order + ticket-only fields (screenshot) | ✅ PASS — see §5 |
+| Side-by-side reference comparison (photo vs render) | ✅ generated — see §5 |
 | Dashboard visual verification (screenshot) | ✅ PASS |
 | Windows installer generation + silent install + installed-app smoke test | ✅ PASS — see §7 |
 
@@ -57,6 +60,7 @@ non-zero if any problem was recorded.
 | `#/receipt/1` (Receipt preview) | ✅ |
 | `#/bookings` | ✅ |
 | `#/bookings/new` | ✅ |
+| `#/bookings/1/edit` | ✅ |
 | `#/parties` | ✅ |
 | `#/fleet` | ✅ |
 | `#/payments` | ✅ |
@@ -65,7 +69,7 @@ non-zero if any problem was recorded.
 | `#/settings` | ✅ |
 | `#/print-test` (calibration) | ✅ |
 
-**11/11 routes clean — zero console errors, zero load failures.**
+**12/12 routes clean — zero console errors, zero load failures.**
 
 ## 4. Receipt verification (highest-priority requirement)
 
