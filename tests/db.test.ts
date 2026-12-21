@@ -200,7 +200,6 @@ describe('original ticket fields (schema v2)', () => {
     expect(b.rate_paise).toBe(48000);
     // भाड़ा + बीमा + मंडी खर्च = टोटल (commission still excluded)
     expect(b.total_payable_paise).toBe(6912000 + 250000 + 50000);
-    expect(b.total_payable_paise).not.toContain;
     expect(b.balance_paise).toBe(7212000);
 
     const upd = bookings.updateBooking(b.id, {
