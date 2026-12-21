@@ -45,7 +45,7 @@ body {
 .receipt-paper {
   background: #fff;
   color: #000;
-  font-family: "Segoe UI", "Arial", sans-serif;
+  font-family: "Nirmala UI", "Noto Sans Devanagari", "Mangal", "Segoe UI", sans-serif;
   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.15);
 }
 
@@ -53,6 +53,489 @@ body {
   .receipt-paper {
     box-shadow: none;
   }
+}
+
+/* ================================================================
+   Maharashtra Haryana Transport Co. ticket (replica of the client's
+   original stationery — see src/receipt/ReceiptTemplate.tsx)
+   ================================================================ */
+
+.ticket {
+  display: flex;
+  flex-direction: column;
+}
+
+.ticket-inner {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  border: 1.4mm solid #2f9bd0; /* blue printed frame */
+  background: #fffdf5; /* cream paper */
+  padding: 1.6mm 2mm;
+  min-height: 0;
+}
+
+/* ---------- Letterhead ---------- */
+
+.th-head {
+  border: 0.3mm solid #b9b9a0;
+  background: #f6f7e6;
+}
+
+.th-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.6mm 1.5mm 0;
+  font-size: 6.4pt;
+}
+
+.th-jai {
+  color: #8b1a1a;
+  font-weight: 700;
+}
+
+.th-court {
+  color: #111;
+}
+
+.th-main {
+  display: flex;
+  align-items: stretch;
+  gap: 1.5mm;
+  padding: 0.6mm 1.5mm 1mm;
+}
+
+.th-art {
+  display: flex;
+  flex-direction: column;
+  gap: 1mm;
+  justify-content: center;
+}
+
+.th-ganesha {
+  width: 15mm;
+  height: 15mm;
+  object-fit: cover;
+  border: 0.3mm solid #c9a227;
+}
+
+.th-truck {
+  width: 27mm;
+  height: 12mm;
+  object-fit: cover;
+}
+
+.th-center {
+  flex: 1;
+  text-align: center;
+  min-width: 0;
+}
+
+.th-name-hi {
+  font-size: 16.5pt;
+  font-weight: 800;
+  line-height: 1.05;
+  color: #f7d117;
+  text-shadow:
+    -0.35mm -0.35mm 0 #b91c1c,
+    0.35mm -0.35mm 0 #b91c1c,
+    -0.35mm 0.35mm 0 #b91c1c,
+    0.35mm 0.35mm 0 #b91c1c;
+  word-break: break-word;
+}
+
+.th-pill {
+  display: inline-block;
+  background: #3b2e7e;
+  color: #fff;
+  font-size: 7.6pt;
+  font-weight: 700;
+  border-radius: 4mm;
+  padding: 0.5mm 4mm;
+  margin-top: 0.8mm;
+}
+
+.th-name-en {
+  color: #c2185b;
+  font-weight: 800;
+  font-size: 11.5pt;
+  margin-top: 0.8mm;
+  letter-spacing: 0.2px;
+}
+
+.th-tag-en {
+  color: #1a237e;
+  font-weight: 700;
+  font-size: 8.2pt;
+}
+
+.th-right {
+  width: 33mm;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8mm;
+}
+
+.th-phones {
+  font-weight: 800;
+  font-size: 8.6pt;
+  line-height: 1.15;
+  text-align: right;
+}
+
+.th-lwno {
+  width: 100%;
+  border-collapse: collapse;
+  flex: 1;
+}
+
+.th-lwno td {
+  border: 0.3mm solid #2f5fb0;
+  padding: 0.4mm 1mm;
+  font-size: 8pt;
+}
+
+.lw-k {
+  width: 8mm;
+  background: #eef3ff;
+  color: #1a237e;
+  font-weight: 800;
+  text-align: center;
+}
+
+.lw-no {
+  color: #111;
+}
+
+.lw-v {
+  background: #fdfbe8;
+}
+
+.lw-hand {
+  font-weight: 700;
+}
+
+.lw-receipt {
+  color: #c62828;
+}
+
+.th-address {
+  background: #c62828;
+  color: #fff;
+  font-size: 7pt;
+  font-weight: 600;
+  text-align: center;
+  padding: 0.7mm 1.5mm;
+  word-break: break-word;
+}
+
+/* ---------- Form rows ---------- */
+
+.tk-rows {
+  margin-top: 1.6mm;
+}
+
+.tk-row {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5mm;
+  margin-bottom: 1.6mm;
+}
+
+.tk-lbl {
+  font-weight: 700;
+  font-size: 8.2pt;
+  white-space: nowrap;
+}
+
+.tk-line {
+  flex: 1.4;
+  min-width: 0;
+  border-bottom: 0.3mm solid #333;
+  padding: 0 1.2mm 0.3mm;
+  font-size: 9.5pt;
+  font-weight: 600;
+}
+
+.tk-line-r {
+  flex: 1;
+}
+
+.tk-dates {
+  display: flex;
+  gap: 0.6mm;
+}
+
+.tk-dbox {
+  width: 4.8mm;
+  height: 5.2mm;
+  border: 0.3mm solid #333;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8.5pt;
+  font-weight: 700;
+}
+
+.tk-dbox.sep {
+  border: none;
+  width: 2mm;
+}
+
+/* ---------- Goods table + किराया box ---------- */
+
+.tk-table-wrap {
+  display: flex;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border: 0.35mm solid #333;
+  background: #fdeff3; /* pale pink stationery tint */
+}
+
+.tk-left {
+  flex: 3.2;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-right: 0.35mm solid #333;
+}
+
+.tk-goods {
+  flex: 1;
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.g-h {
+  background: #14532d;
+  color: #fff;
+  font-size: 7.4pt;
+  font-weight: 700;
+  padding: 0.9mm 0.5mm;
+  border: 0.25mm solid #333;
+}
+
+.g-h-jat {
+  width: 33%;
+}
+
+.g-body td {
+  height: 24mm;
+  vertical-align: top;
+  border: 0.25mm solid #333;
+}
+
+.g-val {
+  display: block;
+  font-size: 10pt;
+  font-weight: 700;
+  padding: 0.8mm 1.2mm;
+}
+
+.g-jat {
+  position: relative;
+}
+
+.g-art {
+  position: absolute;
+  left: 1.5mm;
+  bottom: 1mm;
+}
+
+.g-flowers {
+  width: 24mm;
+  height: 10mm;
+  object-fit: cover;
+}
+
+.g-kela {
+  color: #c62828;
+  font-weight: 800;
+  font-size: 10.5pt;
+  font-style: italic;
+  transform: skewX(-8deg);
+  margin-top: 0.5mm;
+}
+
+.tk-panrow {
+  display: flex;
+  border-top: 0.35mm solid #333;
+}
+
+.pan-cell {
+  background: #f5c518;
+  font-weight: 800;
+  font-size: 8.6pt;
+  padding: 1mm 2.5mm;
+  border-right: 0.3mm solid #333;
+  white-space: nowrap;
+}
+
+.topay-cell {
+  background: #d32f2f;
+  color: #fff;
+  font-weight: 800;
+  font-size: 8.6pt;
+  padding: 1mm 3mm;
+  border-right: 0.3mm solid #333;
+  white-space: nowrap;
+}
+
+.pan-amt {
+  flex: 1;
+  padding: 1mm 3mm;
+  font-size: 10.5pt;
+  font-weight: 700;
+  text-align: right;
+}
+
+.tk-kiraya {
+  flex: 1;
+  width: 30%;
+  min-width: 34mm;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.k-head {
+  background: #d32f2f;
+  color: #fff;
+  font-size: 9.5pt;
+  font-weight: 700;
+  padding: 1mm;
+  text-align: center;
+  border: 0.25mm solid #333;
+}
+
+.k-lbl {
+  border: 0.25mm solid #e58a8a;
+  background: #fff8f8;
+  font-size: 8pt;
+  font-weight: 600;
+  padding: 0.6mm 1.5mm;
+  text-align: left;
+  width: 46%;
+  white-space: nowrap;
+}
+
+.k-val {
+  border: 0.25mm solid #e58a8a;
+  text-align: right;
+  font-size: 9.5pt;
+  font-weight: 700;
+  padding: 0.6mm 2.5mm;
+}
+
+.k-lbl.k-total {
+  color: #c62828;
+  font-weight: 800;
+}
+
+.k-val.k-total {
+  color: #000;
+  font-weight: 800;
+}
+
+.tk-watermark {
+  position: absolute;
+  left: 16%;
+  top: 42%;
+  transform: rotate(-13deg);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 12.5pt;
+  font-weight: 700;
+  color: #fff;
+  -webkit-text-stroke: 0.35mm #eda9bd;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ---------- Footer ---------- */
+
+.tk-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 4mm;
+  margin-top: 1.6mm;
+  font-size: 8pt;
+  font-weight: 600;
+}
+
+.ft-item {
+  display: inline-flex;
+  align-items: flex-end;
+}
+
+.ft-rule {
+  display: inline-block;
+  width: 32mm;
+  border-bottom: 0.3mm solid #333;
+  margin-left: 2mm;
+}
+
+.ft-co {
+  color: #c62828;
+  font-weight: 800;
+}
+
+.tk-printer {
+  position: absolute;
+  right: -0.8mm;
+  top: 50%;
+  transform: translateY(-50%) rotate(180deg);
+  writing-mode: vertical-rl;
+  font-size: 5.5pt;
+  font-weight: 700;
+  color: #0e4f7a;
+  pointer-events: none;
+}
+
+/* ================================================================
+   Mode B — pre-printed stationery overlay:
+   only variable values print; fixed text/borders/backgrounds hide,
+   layout is preserved so values land on the pre-printed positions.
+   ================================================================ */
+
+.overlay-mode {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.overlay-mode .fx-block,
+.overlay-mode .th-head,
+.overlay-mode .tk-footer,
+.overlay-mode .tk-watermark,
+.overlay-mode .g-art {
+  visibility: hidden !important;
+}
+
+.overlay-mode .tk-table-wrap,
+.overlay-mode .ticket-inner,
+.overlay-mode .tk-table-wrap * {
+  background: transparent !important;
+}
+
+.overlay-mode .ticket-inner,
+.overlay-mode .tk-table-wrap,
+.overlay-mode .tk-left,
+.overlay-mode .tk-rows *,
+.overlay-mode table,
+.overlay-mode th,
+.overlay-mode td,
+.overlay-mode .tk-line,
+.overlay-mode .tk-dbox,
+.overlay-mode .tk-dbox.sep,
+.overlay-mode .tk-panrow {
+  border-color: transparent !important;
+}
+
+.overlay-mode .tk-dbox.sep {
+  visibility: hidden !important;
 }
 
 /* Native-ish scrollbars for the data tables */
