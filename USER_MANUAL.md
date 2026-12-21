@@ -34,22 +34,29 @@ With no data, a welcome screen offers a direct link to create the first booking.
 
 Route: **New Booking** (or *Edit* from All Bookings).
 
-| Section | Fields |
-|---|---|
-| Booking Info | Receipt No (auto-assigned, preview shown), Booking Date, Status |
-| Truck (ट्रक नं.) | Truck No\*, Owner Name, Owner Mobile (मोटार मालिक मो.नं.) — pick a saved truck to auto-fill owner details |
-| Consignment (माल भेजने वाले) | Sender — भेजने वाले श्री\* (pick an existing party to auto-fill), Receiver — पाने वाले श्री, From/कहां से, To/कहां तक, Sender Mobile, Sender Address |
-| Driver | Driver Name, Driver Mobile (ड्राइवर का मो.नं.) — pick a saved driver to auto-fill mobile |
-| Goods (माल की जात) | Goods Type — माल की जात, Marks — दाग, Weight — वजन, Rate — रेट (₹ per unit) |
-| Freight & Charges (किराया) | Freight — भाड़ा\*, Insurance — बीमा, Mandi Charge — मंडी खर्च, Foam Sheet — फोम पत्र, Commission (never billed to customer), Advance Payment (+ method), auto-calculated **Total Payable** and **Balance** |
-| Remarks | Free text (internal note) |
+| # | Section | Fields |
+|---|---|---|
+| 1–2 | Truck & Date (ट्रक नं. · दिनांक) | Truck No\* (pick a saved truck to auto-fill the owner's mobile), Booking Date\*, Receipt No (read-only preview of the ticket's `No.`) |
+| 3 | Sender & Receiver (भेजने वाले श्री · पाने वाले श्री) | Sender — भेजने वाले श्री\* (pick an existing party to auto-fill), Receiver — पाने वाले श्री |
+| 4 | Loading & Unloading (कहां से · कहां तक) | Loading — कहां से, Unloading — कहां तक |
+| 5 | Mobile Numbers (मो. नं.) | Truck Owner — मोटार मालिक मो.नं.\*, Driver — ड्रायवर का मो.नं.\* |
+| 6 | Goods (माल की जात) | Goods Type — माल की जात, Marks — दाग, Weight — वजन, Rate — रेट (₹ per unit) |
+| 7 | किराया (Freight & Charges) | Freight — भाड़ा\*, Insurance — बीमा, Mandi Charge — मंडी खर्च, Foam Sheet — फोम पत्र, Advance — एडवांस (create only; on edit the recorded **Total Received** is shown), auto-calculated **Total Payable** and **Balance — TO PAY** |
+| 8 | Generate & Print | Save Booking · Save & Generate Receipt · Save & Print · Reset Form |
+
+The form contains **only fields that correspond to handwritten/variable areas of
+the printed ticket** (§7 of the receipt specification). Party Address, Remarks,
+Payment Status, Commission, Sender Mobile and Status selectors are *not* shown —
+they are not on the original stationery. Existing values stored on old bookings
+are preserved untouched when you edit and re-save them.
 
 **Money rules**
 
 - Enter amounts in rupees; they are stored as exact integer paise (no rounding errors).
 - `Total Payable = भाड़ा + बीमा + मंडी खर्च + फोम पत्र` (+ legacy Other Charges on old
-  bookings) — **Commission is never included**; it is your internal earnings and is
-  stored/reported separately.
+  bookings) — **Commission is never included**; commission recorded on older bookings
+  stays in the database and keeps appearing in Dashboard/Reports, but it is no longer
+  an input on the ticket-only booking form.
 - `Balance = Total Payable − Advance/Received` — the balance is what the ticket prints as
   **TO PAY**.
 - The goods table's **टोटल** column prints `वजन × रेट` automatically; **एडवांस** shows the
@@ -62,9 +69,10 @@ Route: **New Booking** (or *Edit* from All Bookings).
 - **Save & Print** — saves, opens the receipt and sends it to the print dialog.
 - **Reset Form** — clears the form (asks for confirmation if you have unsaved edits).
 
-**Validation:** required party name, truck number, valid date, valid amounts, valid 10-digit
-Indian mobile numbers, duplicate receipt numbers are impossible (the counter is atomic).
-Errors appear inline and as toast messages; your input is never discarded on failure.
+**Validation:** required sender name, truck number, valid date, valid amounts, valid 10-digit
+mobile numbers for the truck owner and driver, duplicate receipt numbers are impossible (the
+counter is atomic). Errors appear inline and as toast messages; your input is never discarded
+on failure.
 
 ## 4. Receipt (preview & printing) — the most important screen
 
