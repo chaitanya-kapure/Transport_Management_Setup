@@ -73,10 +73,6 @@ Opened from any booking (row action *View/Receipt*, dashboard row click, or afte
 - The preview shows **exactly** what will be printed, on the exact paper size.
 - **Toolbar:** printer selection (or *System default*), number of copies, paper dimensions
   readout (`W × H mm`), **Print**, **Save PDF**.
-- Print/PDF results are reported from the actual print callback — success is only claimed
-  when the print job really completed; failures (no printer, cancelled job) show an
-  explicit message.
-- Previous receipts can be reprinted any number of times from **All Bookings**.
 
 ### The ticket — exact replica of the original
 
