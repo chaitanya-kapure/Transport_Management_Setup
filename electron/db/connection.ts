@@ -159,6 +159,21 @@ const migrations: Migration[] = [
       `);
     },
   },
+  {
+    // v2: fields printed on the client's original Maharashtra Haryana Transport Service ticket
+    // (पाने वाले श्री, दाग, रेट, and the किराया box charges बीमा / मंडी खर्च / फोम पत्र).
+    version: 2,
+    up: (d) => {
+      d.exec(`
+        ALTER TABLE bookings ADD COLUMN receiver_name TEXT NOT NULL DEFAULT '';
+        ALTER TABLE bookings ADD COLUMN goods_marks TEXT NOT NULL DEFAULT '';
+        ALTER TABLE bookings ADD COLUMN rate_paise INTEGER NOT NULL DEFAULT 0 CHECK (rate_paise >= 0);
+        ALTER TABLE bookings ADD COLUMN insurance_paise INTEGER NOT NULL DEFAULT 0 CHECK (insurance_paise >= 0);
+        ALTER TABLE bookings ADD COLUMN mandi_charges_paise INTEGER NOT NULL DEFAULT 0 CHECK (mandi_charges_paise >= 0);
+        ALTER TABLE bookings ADD COLUMN foam_charges_paise INTEGER NOT NULL DEFAULT 0 CHECK (foam_charges_paise >= 0);
+      `);
+    },
+  },
 ];
 
 function migrate(d: DB): void {

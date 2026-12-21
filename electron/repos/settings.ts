@@ -2,9 +2,13 @@ import { getDb } from '../db/connection';
 import type { Settings } from '../../src/shared/types';
 
 export const SETTINGS_DEFAULTS: Settings = {
-  business_name: '',
-  business_address: '',
-  business_contact: '',
+  business_name: 'महाराष्ट्र हरियाणा ट्रांसपोर्ट कं.',
+  business_name_en: 'MAHARASHTRA HARIYANA TRANSPORT CO.',
+  business_address:
+    'भारतीबुवा मण्डी के पास, नियर हरियाणा-पंजाब होटल, सावदा - रैवर रोड, सावदा ता.रैवर जि.जलगाव (महाराष्ट्र)',
+  business_contact: '09011891602\n08882355519',
+  pan_no: 'AAXPU2622F',
+  lw_serial: '15035.',
   receipt_prefix: 'TR-',
   receipt_next: 1,
   receipt_padding: 4,
@@ -23,6 +27,10 @@ export const SETTINGS_DEFAULTS: Settings = {
   date_format: 'DD/MM/YYYY',
   show_commission_on_receipt: 1,
   show_amount_in_words: 1,
+  print_mode: 'full',
+  overlay_offset_x_mm: 0,
+  overlay_offset_y_mm: 0,
+  overlay_scale_pct: 100,
   auto_backup_daily: 0,
   backup_on_exit: 0,
   backup_dir: '',
@@ -42,6 +50,9 @@ const NUMERIC_KEYS = new Set<keyof Settings>([
   'default_copies',
   'show_commission_on_receipt',
   'show_amount_in_words',
+  'overlay_offset_x_mm',
+  'overlay_offset_y_mm',
+  'overlay_scale_pct',
   'auto_backup_daily',
   'backup_on_exit',
   'backup_keep',
