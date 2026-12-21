@@ -1,253 +1,306 @@
 import React from 'react';
 import type { Booking, Settings } from '../shared/types';
-import { amountInWords, formatDate, formatMoney } from '../shared/format';
+import ganeshaImg from '../assets/ganesha.png';
+import truckImg from '../assets/truck.png';
+import flowersImg from '../assets/flowers.png';
 
 /**
- * Receipt template — replicates the classic handwritten Indian transport
- * "Lorry Receipt / Goods Transport Receipt" format:
+ * Exact replica of the client's original Maharashtra Haryana Transport Co.
+ * handwritten-format ticket (photograph supplied by the client, Dec 2026).
  *
- *  - Business letterhead (name, address, contact) centred at top
- *  - Double-rule heading band with "LORRY RECEIPT", receipt no. and date
- *  - Label/value rows for route, truck, driver and party details
- *  - Goods description row
- *  - Particulars / Amount table (Freight, Other Charges, Total, Advance, Balance)
- *  - Amount in words + office-use row (commission, payment status)
- *  - "Received with thanks" + For <Business> / Authorised Signatory footer
+ * Layout (top → bottom), matching the reference photograph:
+ *  - Blue frame + cream paper
+ *  - Letterhead: religious line, "(रैवर न्यायालय के अन्तर्गत)", Ganesha + truck photos,
+ *    yellow Hindi company name, indigo pill tagline, English name + tagline,
+ *    WhatsApp numbers, L/W/No. box, red address band
+ *  - 4 form rows: ट्रक नं. / दिनांक boxes, भेजने वाले श्री / कहां से,
+ *    पाने वाले श्री / कहां तक, मोटार मालिक मो.नं. / ड्राइवर का मो.नं.
+ *  - Goods table (green headers: माल की जात | दाग | वजन | रेट | टोटल | एडवांस)
+ *    with diagonal watermark + लुज केला flower art, plus red किराया box
+ *    (भाड़ा / बीमा / मंडी खर्च / फोम पत्र / blank / एडवांस / टोटल)
+ *  - Yellow "Pan No." band + red "TO PAY" + amount
+ *  - Footer: मालिक की सही / गवाह / बाकी : <company> + vertical printer mark
  *
- * NOTE: The client's original handwritten receipt photographs were not available
- * in this workspace, so this template follows the conventional LR format used by
- * Indian transport businesses. Every label is plain text and easy to adjust —
- * see docs/USER_MANUAL.md ("Receipt layout assumptions").
+ * Print modes (Settings → Receipt & Print):
+ *  - Mode A 'full'   : complete ticket (all fixed text printed)
+ *  - Mode B 'overlay': fixed text/borders/backgrounds hidden (class .fx kept for
+ *    layout), only variable values printed, shifted by overlay_offset_x/y_mm and
+ *    scaled by overlay_scale_pct — for the client's pre-printed stationery.
+ *
+ * Amounts are printed exactly like the original: plain rupees, no ₹, no
+ * grouping (e.g. "69120"), "/-" suffix on TO PAY and टोटल.
  */
-export default function ReceiptTemplate({ booking, settings }: { booking: Booking; settings: Settings }) {
-  const cur = settings.currency_symbol || '₹';
-  const dateFmt = settings.date_format || 'DD/MM/YYYY';
+export default function ReceiptTemplate({
+  booking,
+  settings,
+}: {
+  booking: Booking;
+  settings: Settings;
+}) {
+  const overlay = settings.print_mode === 'overlay';
+  const scale = Math.min(200, Math.max(50, settings.overlay_scale_pct || 100)) / 100;
+  const dx = settings.overlay_offset_x_mm || 0;
+  const dy = settings.overlay_offset_y_mm || 0;
 
-  const money = (paise: number) => formatMoney(paise, cur);
+  const amt = (paise: number) => {
+    const r = paise / 100;
+    return Number.isInteger(r) ? String(r) : r.toFixed(2);
+  };
+  const total = booking.total_payable_paise;
+  const toPay = booking.balance_paise; // balance = what remains "TO PAY"
+
+  // 2026-11-03 → 0 3 1 1 2 0 2 6 (DD MM YYYY boxes, as on the original)
+  const [y, m, d] = (booking.booking_date || '').split('-');
+  const dateCells =
+    y && m && d ? [...d, ...m, ...y].slice(0, 8) : ['','','','','','','',''];
+
+  const phoneLines = (settings.business_contact || '')
+    .split(/[\n,]/)
+    .map((s) => s.trim())
+    .filter(Boolean);
 
   return (
     <div
-      className="receipt-paper"
+      className={`receipt-paper ticket${overlay ? ' overlay-mode' : ''}`}
       style={{
         width: `${settings.paper_width_mm}mm`,
         minHeight: `${settings.paper_height_mm}mm`,
         boxSizing: 'border-box',
         padding: `${settings.margin_top_mm}mm ${settings.margin_right_mm}mm ${settings.margin_bottom_mm}mm ${settings.margin_left_mm}mm`,
-        fontSize: '10.5pt',
-        lineHeight: 1.35,
+        fontSize: '8.6pt',
+        lineHeight: 1.25,
         color: '#000',
+        transform: overlay ? `translate(${dx}mm, ${dy}mm) scale(${scale})` : undefined,
+        transformOrigin: 'top left',
       }}
     >
-      {/* ---------- Letterhead ---------- */}
-      <div style={{ textAlign: 'center', marginBottom: '2mm' }}>
-        <div style={{ fontSize: '17pt', fontWeight: 700, letterSpacing: '0.5px', wordBreak: 'break-word' }}>
-          {settings.business_name || 'TRANSPORT BUSINESS'}
-        </div>
-        {settings.business_address && (
-          <div style={{ fontSize: '9.5pt', marginTop: '1mm', whiteSpace: 'pre-line', wordBreak: 'break-word' }}>
-            {settings.business_address}
+      <div className="ticket-inner">
+        {/* ================= LETTERHEAD ================= */}
+        <div className="th-head fx-block">
+          <div className="th-top">
+            <span className="th-jai">॥ जय माँ भन मोरीवाली की जय ॥</span>
+            <span className="th-court">(रैवर न्यायालय के अन्तर्गत )</span>
           </div>
-        )}
-        {settings.business_contact && (
-          <div style={{ fontSize: '9.5pt', marginTop: '0.5mm' }}>Contact: {settings.business_contact}</div>
-        )}
-      </div>
 
-      {/* ---------- Heading band ---------- */}
-      <div
-        style={{
-          border: '1.5px solid #000',
-          borderTopWidth: 2,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '1.5mm 3mm',
-          gap: '4mm',
-        }}
-      >
-        <div style={{ fontSize: '12.5pt', fontWeight: 700, letterSpacing: '1px', whiteSpace: 'nowrap' }}>
-          LORRY RECEIPT
-        </div>
-        <div style={{ textAlign: 'right', fontSize: '10.5pt', lineHeight: 1.4 }}>
-          <div>
-            <b>Receipt No:</b> {booking.receipt_no}
-          </div>
-          <div>
-            <b>Date:</b> {formatDate(booking.booking_date, dateFmt)}
-          </div>
-        </div>
-      </div>
-
-      {/* ---------- Route / vehicle / party ---------- */}
-      <table style={tableStyle}>
-        <tbody>
-          <tr>
-            <td style={tdLabel}>From (Loading)</td>
-            <td style={tdValue}>{booking.loading_location || '—'}</td>
-            <td style={tdLabel}>To (Unloading)</td>
-            <td style={tdValue}>{booking.unloading_location || '—'}</td>
-          </tr>
-          <tr>
-            <td style={tdLabel}>Truck No</td>
-            <td style={tdValue}>{booking.truck_number || '—'}</td>
-            <td style={tdLabel}>Truck Owner</td>
-            <td style={tdValue}>
-              {booking.truck_owner_name || '—'}
-              {booking.truck_owner_mobile ? ` (${booking.truck_owner_mobile})` : ''}
-            </td>
-          </tr>
-          <tr>
-            <td style={tdLabel}>Driver Name</td>
-            <td style={tdValue}>{booking.driver_name || '—'}</td>
-            <td style={tdLabel}>Driver Mobile</td>
-            <td style={tdValue}>{booking.driver_mobile || '—'}</td>
-          </tr>
-          <tr>
-            <td style={tdLabel}>Party / Consignor</td>
-            <td style={{ ...tdValue, fontWeight: 600, wordBreak: 'break-word' }}>{booking.party_name}</td>
-            <td style={tdLabel}>Party Mobile</td>
-            <td style={tdValue}>{booking.party_mobile || '—'}</td>
-          </tr>
-          {booking.party_address && (
-            <tr>
-              <td style={tdLabel}>Party Address</td>
-              <td colSpan={3} style={{ ...tdValue, whiteSpace: 'pre-line' }}>
-                {booking.party_address}
-              </td>
-            </tr>
-          )}
-          <tr>
-            <td style={tdLabel}>Goods Description</td>
-            <td style={tdValue}>{booking.goods_description || '—'}</td>
-            <td style={tdLabel}>Quantity / Weight</td>
-            <td style={tdValue}>{booking.quantity || '—'}</td>
-          </tr>
-          {booking.remarks && (
-            <tr>
-              <td style={tdLabel}>Remarks</td>
-              <td colSpan={3} style={{ ...tdValue, whiteSpace: 'pre-line' }}>
-                {booking.remarks}
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
-
-      {/* ---------- Amounts ---------- */}
-      <table style={{ ...tableStyle, marginTop: '-1px' }}>
-        <tbody>
-          <tr style={{ background: '#f1f5f9' }}>
-            <th style={{ ...tdLabel, fontSize: '10.5pt' }}>Particulars</th>
-            <th style={{ ...tdAmountHead }}>Amount ({cur})</th>
-          </tr>
-          {amountRow('Total Truck Freight', money(booking.freight_paise))}
-          {booking.other_charges_paise > 0 && amountRow('Other Charges', money(booking.other_charges_paise))}
-          {amountRow('Total Payable', money(booking.total_payable_paise), true)}
-          {booking.paid_paise > 0 && amountRow('Less: Advance / Received', money(booking.paid_paise))}
-          {amountRow('Balance Amount', money(booking.balance_paise), true)}
-        </tbody>
-      </table>
-
-      {/* ---------- Words + office use ---------- */}
-      {settings.show_amount_in_words === 1 && (
-        <div style={{ ...tableStyle, borderTop: 'none', padding: '1.5mm 3mm', fontSize: '9.5pt' }}>
-          <b>Amount in words:</b> {amountInWords(booking.total_payable_paise)}
-        </div>
-      )}
-      <table style={{ ...tableStyle, borderTop: 'none', marginTop: '-1px' }}>
-        <tbody>
-          <tr>
-            <td style={tdLabel}>Payment Status</td>
-            <td style={tdValue}>{booking.payment_status.toUpperCase()}</td>
-            {settings.show_commission_on_receipt === 1 && (
-              <>
-                <td style={tdLabel}>Commission (Office)</td>
-                <td style={tdValue}>{money(booking.commission_paise)}</td>
-              </>
-            )}
-          </tr>
-        </tbody>
-      </table>
-
-      {/* ---------- Footer ---------- */}
-      <div
-        style={{
-          border: '1.5px solid #000',
-          borderTop: 'none',
-          padding: '2.5mm 3mm 2mm',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-end',
-          gap: '6mm',
-        }}
-      >
-        <div style={{ fontSize: '10pt' }}>
-          <div>Received with thanks,</div>
-          {settings.receipt_footer && (
-            <div style={{ fontSize: '8.5pt', marginTop: '1.5mm', whiteSpace: 'pre-line', wordBreak: 'break-word' }}>
-              {settings.receipt_footer}
+          <div className="th-main">
+            <div className="th-art">
+              <img src={ganeshaImg} alt="" className="th-ganesha" />
+              <img src={truckImg} alt="" className="th-truck" />
             </div>
-          )}
-        </div>
-        <div style={{ textAlign: 'center', fontSize: '9.5pt', minWidth: '55mm' }}>
-          <div style={{ marginBottom: '9mm' }}>
-            For <b>{settings.business_name || 'Transport Business'}</b>
+
+            <div className="th-center">
+              <div className="th-name-hi">{settings.business_name}</div>
+              <div className="th-pill">ट्रांसपोर्ट कॉन्ट्रैक्टर्स एवं कमिशन एजेन्ट</div>
+              <div className="th-name-en">{settings.business_name_en}</div>
+              <div className="th-tag-en">Transport Contratcers And Commision Agent</div>
+            </div>
+
+            <div className="th-right">
+              <div className="th-phones">
+                {phoneLines.map((p) => (
+                  <div key={p}>{p}</div>
+                ))}
+              </div>
+              <table className="th-lwno">
+                <tbody>
+                  <tr>
+                    <td className="lw-k">L</td>
+                    <td className="lw-v">{/* blank on original */}</td>
+                  </tr>
+                  <tr>
+                    <td className="lw-k">W</td>
+                    <td className="lw-v lw-hand">{settings.lw_serial}</td>
+                  </tr>
+                  <tr>
+                    <td className="lw-k lw-no">No.</td>
+                    <td className="lw-v lw-hand lw-receipt">{booking.receipt_no}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
-          <div style={{ borderTop: '1px solid #000', paddingTop: '1mm' }}>Authorised Signatory</div>
+
+          <div className="th-address">{settings.business_address}</div>
         </div>
+
+        {/* ================= FORM ROWS ================= */}
+        <div className="tk-rows">
+          <div className="tk-row">
+            <span className="tk-lbl">ट्रक नं.</span>
+            <span className="tk-line">{booking.truck_number}</span>
+            <span className="tk-lbl">दिनांक :</span>
+            <span className="tk-dates">
+              {dateCells.map((c, i) => (
+                <span className={`tk-dbox${i === 2 || i === 5 ? ' sep' : ''}`} key={i}>
+                  {c}
+                </span>
+              ))}
+            </span>
+          </div>
+
+          <div className="tk-row">
+            <span className="tk-lbl">भेजने वाले श्री</span>
+            <span className="tk-line">{booking.party_name}</span>
+            <span className="tk-lbl">कहां से</span>
+            <span className="tk-line tk-line-r">{booking.loading_location}</span>
+          </div>
+
+          <div className="tk-row">
+            <span className="tk-lbl">पाने वाले श्री</span>
+            <span className="tk-line">{booking.receiver_name}</span>
+            <span className="tk-lbl">कहां तक</span>
+            <span className="tk-line tk-line-r">{booking.unloading_location}</span>
+          </div>
+
+          <div className="tk-row">
+            <span className="tk-lbl">मोटार मालिक मो.नं.</span>
+            <span className="tk-line">{booking.truck_owner_mobile}</span>
+            <span className="tk-lbl">ड्राइवर का मो.नं.</span>
+            <span className="tk-line tk-line-r">{booking.driver_mobile}</span>
+          </div>
+        </div>
+
+        {/* ================= GOODS TABLE + किराया BOX ================= */}
+        <div className="tk-table-wrap">
+          <div className="tk-left">
+            <table className="tk-goods">
+              <thead>
+                <tr>
+                  <th className="g-h g-h-jat">माल की जात</th>
+                  <th className="g-h">दाग</th>
+                  <th className="g-h">वजन</th>
+                  <th className="g-h">रेट</th>
+                  <th className="g-h">टोटल</th>
+                  <th className="g-h">एडवांस</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="g-body">
+                  <td className="g-c g-jat">
+                    <span className="g-val">{booking.goods_description}</span>
+                    <div className="g-art fx-block">
+                      <img src={flowersImg} alt="" className="g-flowers" />
+                      <div className="g-kela">लुज केला</div>
+                    </div>
+                  </td>
+                  <td className="g-c">
+                    <span className="g-val">{booking.goods_marks}</span>
+                  </td>
+                  <td className="g-c">
+                    <span className="g-val">{booking.quantity}</span>
+                  </td>
+                  <td className="g-c">
+                    <span className="g-val">{booking.rate_paise > 0 ? amt(booking.rate_paise) : ''}</span>
+                  </td>
+                  <td className="g-c">
+                    <span className="g-val">
+                      {booking.quantity && booking.rate_paise > 0
+                        ? amt(Math.round(Number(booking.quantity) * booking.rate_paise) || 0)
+                        : ''}
+                    </span>
+                  </td>
+                  <td className="g-c">
+                    <span className="g-val">{booking.paid_paise > 0 ? amt(booking.paid_paise) : ''}</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div className="tk-panrow">
+              <span className="pan-cell fx-block">Pan No. {settings.pan_no}</span>
+              <span className="topay-cell fx-block">TO PAY</span>
+              <span className="pan-amt">{amt(toPay)}/-</span>
+            </div>
+          </div>
+
+          <table className="tk-kiraya">
+            <tbody>
+              <tr>
+                <th colSpan={2} className="k-head fx-block">
+                  किराया
+                </th>
+              </tr>
+              <tr>
+                <td className="k-lbl fx-block">भाड़ा</td>
+                <td className="k-val">{amt(booking.freight_paise)}</td>
+              </tr>
+              <tr>
+                <td className="k-lbl fx-block">बीमा</td>
+                <td className="k-val">{amt(booking.insurance_paise)}</td>
+              </tr>
+              <tr>
+                <td className="k-lbl fx-block">मंडी खर्च</td>
+                <td className="k-val">{amt(booking.mandi_charges_paise)}</td>
+              </tr>
+              <tr>
+                <td className="k-lbl fx-block">फोम पत्र</td>
+                <td className="k-val">{amt(booking.foam_charges_paise)}</td>
+              </tr>
+              <tr>
+                <td className="k-lbl fx-block">&nbsp;</td>
+                <td className="k-val">{booking.other_charges_paise > 0 ? amt(booking.other_charges_paise) : ''}</td>
+              </tr>
+              <tr>
+                <td className="k-lbl fx-block">एडवांस</td>
+                <td className="k-val">{booking.paid_paise > 0 ? amt(booking.paid_paise) : ''}</td>
+              </tr>
+              <tr>
+                <td className="k-lbl k-total fx-block">टोटल</td>
+                <td className="k-val k-total">{amt(total)}/-</td>
+              </tr>
+            </tbody>
+          </table>
+
+          {/* diagonal watermark, exactly as on the original stationery */}
+          <div className="tk-watermark fx-block" aria-hidden>
+            Maharashtra Hariyana Transport Co.
+          </div>
+        </div>
+
+        {/* ================= FOOTER ================= */}
+        <div className="tk-footer">
+          <span className="ft-item fx-block">
+            मालिक की सही <span className="ft-rule" />
+          </span>
+          <span className="ft-item fx-block">
+            गवाह <span className="ft-rule" />
+          </span>
+          <span className="ft-item">
+            <span className="fx-block">बाकी :</span>{' '}
+            <b className="ft-co">{settings.business_name}</b>
+          </span>
+        </div>
+
+        <div className="tk-printer fx-block">Om.Bsl.9284414546</div>
+
+        {/* watermark across the goods area (kept above cells, below text) */}
       </div>
+    );
+  }
+
+  // Overlay wrapper (Mode B): shift + scale for pre-printed stationery
+  const body = (
+    <div
+      className={`receipt-paper${overlay ? ' overlay-mode' : ''}`}
+      style={{
+        width: `${settings.paper_width_mm}mm`,
+        minHeight: `${settings.paper_height_mm}mm`,
+        boxSizing: 'border-box',
+        padding: `${settings.margin_top_mm}mm ${settings.margin_right_mm}mm ${settings.margin_bottom_mm}mm ${settings.margin_left_mm}mm`,
+        fontSize: '8.6pt',
+        lineHeight: 1.3,
+        color: '#000',
+        ...(overlay
+          ? {
+              transform: `translate(${dx}mm, ${dy}mm) scale(${scale})`,
+              transformOrigin: 'top left' as const,
+            }
+          : {}),
+      }}
+    >
+      {ticketContent}
     </div>
   );
 
-  function amountRow(label: string, value: string, bold = false) {
-    return (
-      <tr key={label}>
-        <td style={{ ...tdLabel, fontWeight: bold ? 700 : 400 }}>{label}</td>
-        <td style={{ ...tdAmount, fontWeight: bold ? 700 : 400 }}>{value}</td>
-      </tr>
-    );
-  }
+  return body;
 }
-
-// ---------- shared inline styles (mm-precise, print-safe) ----------
-
-const tableStyle: React.CSSProperties = {
-  width: '100%',
-  borderCollapse: 'collapse',
-  border: '1.5px solid #000',
-};
-
-const tdLabel: React.CSSProperties = {
-  border: '1px solid #000',
-  padding: '1.4mm 2mm',
-  fontSize: '9.5pt',
-  fontWeight: 600,
-  width: '24%',
-  verticalAlign: 'top',
-  wordBreak: 'break-word',
-  background: '#fafafa',
-};
-
-const tdValue: React.CSSProperties = {
-  border: '1px solid #000',
-  padding: '1.4mm 2mm',
-  fontSize: '10.5pt',
-  verticalAlign: 'top',
-  wordBreak: 'break-word',
-  overflowWrap: 'anywhere',
-};
-
-const tdAmount: React.CSSProperties = {
-  ...tdValue,
-  textAlign: 'right',
-  fontVariantNumeric: 'tabular-nums',
-  whiteSpace: 'nowrap',
-  width: '34%',
-};
-
-const tdAmountHead: React.CSSProperties = {
-  ...tdLabel,
-  textAlign: 'right',
-  width: '34%',
-  background: '#f1f5f9',
-};
