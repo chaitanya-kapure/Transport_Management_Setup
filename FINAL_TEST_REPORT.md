@@ -195,17 +195,17 @@ Pipeline: `npm run dist` = typecheck → test → build → native-module prep �
    Dashboard/Reports; newly created bookings record commission = 0. If commission entry
    is wanted later it can be added as an internal (non-ticket) field or on the Payments
    page without schema changes.
-2. **Physical-printer alignment is untested** — no printer is attached in this
+3. **Physical-printer alignment is untested** — no printer is attached in this
    environment. Screen, print preview and PDF are verified; paper alignment (especially
    Mode B on pre-printed stock) must be confirmed by the user with the `/print-test`
    calibration page and the Settings offsets.
-3. **Code signing:** the installer is unsigned (no certificate available) — SmartScreen
+4. **Code signing:** the installer is unsigned (no certificate available) — SmartScreen
    shows a warning on first run; expected for in-house distribution.
-4. **Excel export:** reports export to CSV (opens in Excel); no `.xlsx` writer is bundled
+5. **Excel export:** reports export to CSV (opens in Excel); no `.xlsx` writer is bundled
    (free-library constraint, CSV chosen deliberately).
-5. **No application password lock** — optional in the spec; local DB + OS user profile
+6. **No application password lock** — optional in the spec; local DB + OS user profile
    provide the protection. Can be added later without schema changes.
-6. **Windows XP not supported** (per requirements); x64 only.
+7. **Windows XP not supported** (per requirements); x64 only.
 
 ## 9. Conclusion
 
