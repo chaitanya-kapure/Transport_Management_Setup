@@ -125,6 +125,7 @@ app.whenReady().then(async () => {
 
   const hash = process.argv[2] || '#/receipt/1';
   const isReceipt = hash.includes('receipt');
+  const isEditForm = hash.includes('/edit');
 
   const win = new BrowserWindow({
     width: 1400,
@@ -160,7 +161,10 @@ app.whenReady().then(async () => {
   })()`);
 
   const data = JSON.parse(probe);
-  const required = isReceipt ? RECEIPT_REQUIRED : FORM_REQUIRED;
+  const required = (isReceipt ? RECEIPT_REQUIRED : FORM_REQUIRED).map((s) =>
+    // On edit the advance input is replaced by a read-only payments total.
+    isEditForm && s === 'Advance — एडवांस (₹)' ? 'Total Received (₹)' : s
+  );
   const forbidden = isReceipt ? RECEIPT_FORBIDDEN : FORM_FORBIDDEN;
   const values = isReceipt ? RECEIPT_VALUES : [];
 
