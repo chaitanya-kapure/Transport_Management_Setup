@@ -187,9 +187,14 @@ Pipeline: `npm run dist` = typecheck → test → build → native-module prep �
 
 1. **Receipt is a replica built from a photograph** — a few items could not be read with
    certainty and are flagged for the client in `USER_MANUAL.md` §4: the religious line
-   (`॥ जय माँ भन मोरीवाली की जय ॥`), the meaning of the handwritten `W` (`15035.`) value,
-   and the omitted WhatsApp icon. They are plain text/settings and adjustable without
-   redesign.
+   (`॥ जय माँ भन मोरीवाली की जय ॥`) and the meaning of the handwritten `W` (`15035.`)
+   value. The WhatsApp icon was cropped from the client's own photograph. These are plain
+   text/settings/assets and adjustable without redesign.
+2. **Commission is no longer an input on the booking form** (not on the original
+   stationery). Values stored on existing bookings are preserved and still shown in
+   Dashboard/Reports; newly created bookings record commission = 0. If commission entry
+   is wanted later it can be added as an internal (non-ticket) field or on the Payments
+   page without schema changes.
 2. **Physical-printer alignment is untested** — no printer is attached in this
    environment. Screen, print preview and PDF are verified; paper alignment (especially
    Mode B on pre-printed stock) must be confirmed by the user with the `/print-test`
