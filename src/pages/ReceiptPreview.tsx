@@ -187,7 +187,7 @@ export default function ReceiptPreview() {
         </div>
       </div>
 
-      <div className="flex justify-center px-6 py-6">
+      <div className="print-wrap flex justify-center px-6 py-6">
         {/* effective paper dims (orientation already folded in) */}
         <ReceiptTemplate booking={booking} settings={{ ...settings, paper_width_mm: w, paper_height_mm: h }} />
       </div>
