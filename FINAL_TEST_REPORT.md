@@ -141,6 +141,8 @@ only from the **actual print callback** (`success`, `failureReason`) — never a
 | Receipt preview — Mode A | screenshot inspected — original-ticket replica matches the supplied photograph | ✅ |
 | Receipt preview — Mode B (overlay) | screenshot inspected — values-only output at correct positions with offset applied | ✅ |
 | Receipt PDF (both modes) | 1 page each, inspected structurally + visually | ✅ |
+| **Side-by-side reference comparison** | composite PNG: reference photograph \| generated Mode A ticket, same height | ✅ generated |
+| **New Booking form** | screenshot — §7 order (1-2 truck/date → 3 sender/receiver → 4 loading/unloading → 5 mobiles → 6 goods → 7 किराया → 8 generate/print), ticket-only fields | ✅ |
 | Dashboard | screenshot inspected — 7 stat cards, CSS bar chart, commission summary, recent bookings/transactions tables, quick actions, all figures from DB | ✅ |
 
 ## 6. Static quality gates
@@ -150,6 +152,7 @@ only from the **actual print callback** (`success`, `failureReason`) — never a
 | Typecheck | `npm run typecheck` | ✅ exit 0 (both tsconfigs) |
 | Tests | `npm test` | ✅ 35/35 |
 | Production build | `npm run build` | ✅ `dist/renderer` + `dist/electron` emitted |
+| Rendered-label audit | `npx electron scripts/label-check.cjs <route>` | ✅ receipt / new / edit routes pass |
 | Native module ABI | `npm run rebuild:electron` | ✅ loads under Electron 34 (ABI 132) |
 
 ## 7. Packaging verification
