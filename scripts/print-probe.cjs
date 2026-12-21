@@ -44,28 +44,35 @@ app.whenReady().then(async () => {
 
   const dbg = win.webContents.debugger;
   dbg.attach('1.3');
+  // Approximate real printToPDF layout: print media + page-sized viewport (210x148mm @96dpi).
+  await dbg.sendCommand('Emulation.setDeviceMetricsOverride', {
+    width: 794,
+    height: 559,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await dbg.sendCommand('Emulation.setEmulatedMedia', { media: 'print' });
+  await new Promise((r) => setTimeout(r, 800));
   const expr = `(() => {
     const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); const cs = getComputedStyle(el);
-      return { cls: String(el.className).slice(0,60), y: Math.round(b.top), h: Math.round(b.height), display: cs.display, minH: cs.minHeight }; };
+      return { cls: String(el.className).slice(0,50), y: Math.round(b.top), h: Math.round(b.height), display: cs.display, minH: cs.minHeight, pos: cs.position }; };
     return JSON.stringify({
-      hasApi: typeof window.api,
-      bodyText: (document.body.innerText || '').replace(/\\n/g, ' | ').slice(0, 400),
       innerH: window.innerHeight,
       docH: document.documentElement.scrollHeight,
+      html: r(document.documentElement),
       body: r(document.body),
+      root: r(document.getElementById('root')),
       rootKids: [...(document.getElementById('root')||{children:[]}).children].map(r),
-      outer: r(document.querySelector('.min-h-full')),
-      toolbar: r(document.querySelector('.no-print')),
+      outerKids: [...(document.querySelector('.min-h-full')||{children:[]}).children].map(r),
+      toolbar: r(document.querySelector('.min-h-full > .no-print')),
       content: r(document.querySelector('.min-h-full > div:last-child')),
       paper: r(document.querySelector('.receipt-paper')),
-      inner: r(document.querySelector('.ticket-inner')),
-      pageStyle: [...document.querySelectorAll('style')].map(s => s.textContent).join(' | ').slice(0, 200),
+      scrollY: window.scrollY,
     }, null, 1);
   })()`;
-  await dbg.sendCommand('Emulation.setEmulatedMedia', { media: 'print' });
-  await new Promise((r) => setTimeout(r, 500));
   const { result } = await dbg.sendCommand('Runtime.evaluate', { expression: expr, returnByValue: true });
   process.stdout.write('PRINT_LAYOUT ' + String(result.value) + '\n');
+  await dbg.sendCommand('Emulation.clearDeviceMetricsOverride');
   await dbg.sendCommand('Emulation.setEmulatedMedia', { media: 'screen' });
   dbg.detach();
 
