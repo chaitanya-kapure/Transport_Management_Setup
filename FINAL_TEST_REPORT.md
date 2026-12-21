@@ -78,14 +78,25 @@ The receipt is an **exact replica of the client's photographed original ticket**
 
 - **Fixed content** transcribed from the photo and hard-coded exactly (original spellings
   preserved): religious line, court line, Hindi/English company names, pill tagline,
-  address band, `L/W/No.` box, table headers (माल की जात · दाग · वजन · रेट · टोटल ·
+  address band, **WhatsApp icon** (cropped from the client's own photo) next to the
+  contact numbers, `L/W/No.` box, table headers (माल की जात · दाग · वजन · रेट · टोटल ·
   एडवांस), किराया rows (भाड़ा · बीमा · मंडी खर्च · फोम पत्र · blank · एडवांस · टोटल),
-  Pan/TO PAY band, footer (मालिक की सही · गवाह · वास्ते), vertical printer mark,
-  diagonal watermark, `लुज केला` art. Ganesha/truck/flower images were cropped from the
-  client's own photo (`src/assets/*.png`).
+  Pan/TO PAY band, footer (मालिक की सही · गवाह · वास्ते : full company name in red),
+  vertical printer mark, diagonal watermark, `लुज केला` art. Ganesha/truck/flower/
+  WhatsApp images were cropped from the client's own photo (`src/assets/*.png`).
+- **Contested labels settled by 8–12× zoom of the photograph** (client confirmed "photo
+  text"): `दाग` (not नग), `मोटार मालिक मो.नं.` (not मोटर), `ड्रायवर का मो.नं.` (with य),
+  footer `वास्ते :` (not बाकी).
 - **Variable fields** are the only inputs: date, truck no., sender, receiver, from/to,
   owner/driver mobiles, goods type/marks/weight/rate, भाड़ा/बीमा/मंडी खर्च/फोम पत्र,
   advance, receipt no. (auto).
+- **Rendered-label audit** (`scripts/label-check.cjs`, runs the real renderer and reads
+  the rendered DOM): receipt = **31/31 required ticket labels present, 0 forbidden
+  generic-invoice labels** (LORRY, Authorised, Remarks, Payment Status, Commission,
+  Party Address, Amount in Words, बाकी), all sample dynamic values present
+  (RJ 14 GK 9035 · 69120 · 2500 · 500 · 72120 · AAXPU2622F · 144 · 480), all 4 image
+  assets loaded; `#/bookings/new` and `#/bookings/1/edit` = all §7 sections + ticket
+  field labels present, all removed (non-ticket) fields absent.
 - **Mode A screenshot** (`SMOKE_NAV='#/receipt/1'`) inspected side-by-side with the
   photograph: letterhead colours/layout, boxed DD/MM/YYYY date, form rows, green goods
   headers, pink table tint, watermark, किराया box, yellow Pan band + red TO PAY
@@ -96,7 +107,7 @@ The receipt is an **exact replica of the client's photographed original ticket**
   configured X/Y offset. Verified with offset 2 mm/1 mm applied.
 - **PDF verification (both modes):** `printToPDF` output inspected structurally
   (`scripts/pdf-inspect.cjs`) and visually (`scripts/pdf-shot.cjs`):
-  - Mode A → **1 page**, MediaBox 595.9×420 pt = 210×148 mm, 820 text operators (full
+  - Mode A → **1 page**, MediaBox 595.9×420 pt = 210×148 mm, 823 text operators (full
     ticket), Devanagari matras render correctly — no clipping/overlap.
   - Mode B → **1 page**, 95 text operators (values only), white background.
   - A **blank-first-page bug** was found and fixed during this round: the preview
