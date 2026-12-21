@@ -12,22 +12,12 @@ app.whenReady().then(async () => {
   const dbg = win.webContents.debugger;
   dbg.attach('1.3');
   const expr = `(() => {
-    const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); const cs = getComputedStyle(el);
-      return { cls: String(el.className).slice(0,60), y: Math.round(b.top), h: Math.round(b.height), display: cs.display, minH: cs.minHeight }; };
     const out = {
-      media: 'print-emulated',
-      innerH: window.innerHeight,
-      docH: document.documentElement.scrollHeight,
-      html: r(document.documentElement),
-      body: r(document.body),
-      root: r(document.getElementById('root')),
-      kids: [...document.body.children].map(r),
-      rootKids: [...(document.getElementById('root')||{children:[]}).children].map(r),
-      outer: r(document.querySelector('.min-h-full')),
-      toolbar: r(document.querySelector('.no-print')),
-      content: r(document.querySelector('.min-h-full > div:last-child')),
-      paper: r(document.querySelector('.receipt-paper')),
-      inner: r(document.querySelector('.ticket-inner')),
+      href: location.href,
+      title: document.title,
+      bodyText: (document.body.innerText || '').slice(0, 200),
+      rootHTML: (document.getElementById('root') || {}).innerHTML ? (document.getElementById('root').innerHTML || '').slice(0, 300) : '(no root)',
+      hasApi: typeof window.api,
     };
     return JSON.stringify(out, null, 1);
   })()`;
