@@ -39,6 +39,7 @@ app.whenReady().then(async () => {
       return { cls: String(el.className).slice(0,60), y: Math.round(b.top), h: Math.round(b.height), display: cs.display, minH: cs.minHeight }; };
     return JSON.stringify({
       hasApi: typeof window.api,
+      bodyText: (document.body.innerText || '').replace(/\\n/g, ' | ').slice(0, 400),
       innerH: window.innerHeight,
       docH: document.documentElement.scrollHeight,
       body: r(document.body),
