@@ -510,7 +510,9 @@ body {
 .overlay-mode .th-head,
 .overlay-mode .tk-footer,
 .overlay-mode .tk-watermark,
-.overlay-mode .g-art {
+.overlay-mode .g-art,
+.overlay-mode .tk-lbl,
+.overlay-mode .g-h {
   visibility: hidden !important;
 }
 
