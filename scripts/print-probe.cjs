@@ -1,16 +1,28 @@
-// Probe layout under print media emulation to debug the blank-first-page PDF.
-// Usage: npx electron scripts/print-probe.cjs "#/receipt/1"
+// Probe receipt layout under print media + regenerate PDF, using the app's
+// real IPC/DB stack (same as main.ts, minus the window chrome).
+// Usage: npx electron scripts/print-probe.cjs "#/receipt/1" [out.pdf]
 const { app, BrowserWindow } = require('electron');
 const path = require('path');
 
+const base = path.join(__dirname, '..', 'dist', 'electron', 'electron');
+
 app.whenReady().then(async () => {
+  const { openDatabase } = require(path.join(base, 'db', 'connection.js'));
+  const backupSvc = require(path.join(base, 'services', 'backup.js'));
+  const { registerIpc } = require(path.join(base, 'ipc.js'));
+  const dbPath = path.join(app.getPath('userData'), 'transport.db');
+  openDatabase(dbPath);
+  backupSvc.initBackupService(app.getPath('userData'));
+  registerIpc();
+
   const hash = process.argv[2] || '#/receipt/1';
+  const pdfOut = process.argv[3] || '';
   const win = new BrowserWindow({
     width: 1400,
     height: 900,
     show: false,
     webPreferences: {
-      preload: path.join(__dirname, '..', 'dist', 'electron', 'electron', 'preload.js'),
+      preload: path.join(base, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: false,
@@ -25,32 +37,39 @@ app.whenReady().then(async () => {
   const expr = `(() => {
     const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); const cs = getComputedStyle(el);
       return { cls: String(el.className).slice(0,60), y: Math.round(b.top), h: Math.round(b.height), display: cs.display, minH: cs.minHeight }; };
-    const out = {
-      href: location.href,
+    return JSON.stringify({
       hasApi: typeof window.api,
       innerH: window.innerHeight,
       docH: document.documentElement.scrollHeight,
-      html: r(document.documentElement),
       body: r(document.body),
-      root: r(document.getElementById('root')),
-      kids: [...document.body.children].map(r),
       rootKids: [...(document.getElementById('root')||{children:[]}).children].map(r),
       outer: r(document.querySelector('.min-h-full')),
       toolbar: r(document.querySelector('.no-print')),
       content: r(document.querySelector('.min-h-full > div:last-child')),
       paper: r(document.querySelector('.receipt-paper')),
       inner: r(document.querySelector('.ticket-inner')),
-    };
-    return JSON.stringify(out, null, 1);
+      pageStyle: [...document.querySelectorAll('style')].map(s => s.textContent).join(' | ').slice(0, 200),
+    }, null, 1);
   })()`;
   await dbg.sendCommand('Emulation.setEmulatedMedia', { media: 'print' });
   await new Promise((r) => setTimeout(r, 500));
   const { result } = await dbg.sendCommand('Runtime.evaluate', { expression: expr, returnByValue: true });
-  process.stdout.write(String(result.value) + '\n');
+  process.stdout.write('PRINT_LAYOUT ' + String(result.value) + '\n');
+  await dbg.sendCommand('Emulation.setEmulatedMedia', { media: 'screen' });
   dbg.detach();
+
+  if (pdfOut) {
+    const buf = await win.webContents.printToPDF({
+      printBackground: true,
+      pageSize: { width: 8.2677, height: 5.8268 },
+      margins: { top: 0, right: 0, bottom: 0, left: 0 },
+    });
+    require('fs').writeFileSync(pdfOut, buf);
+    process.stdout.write('PROBE_PDF ' + pdfOut + ' (' + buf.length + ' bytes)\n');
+  }
   app.exit(0);
 });
 setTimeout(() => {
   process.stdout.write('PROBE_TIMEOUT\n');
   app.exit(2);
-}, 40000);
+}, 60000);
