@@ -95,16 +95,17 @@ Structure (top → bottom), identical to the photograph:
 1. **Letterhead** — religious line `॥ जय माँ भन मोरीवाली की जय ॥` ·
    `(रैवर न्यायालय के अन्तर्गत)` · Ganesha + truck photos · yellow Hindi company name ·
    indigo pill `ट्रांसपोर्ट कॉन्ट्रैक्टर्स एवं कमिशन एजेन्ट` · English name ·
-   `Transport Contratcers And Commision Agent` · contact numbers · **L / W / No.** box
-   (No. = receipt number) · red address band.
+   `Transport Contratcers And Commision Agent` · **WhatsApp icon** + contact numbers ·
+   **L / W / No.** box (No. = receipt number) · red address band.
 2. **Form rows** — `ट्रक नं.` + boxed `दिनांक` (DD/MM/YYYY digit boxes) ·
    `भेजने वाले श्री` / `कहां से` · `पाने वाले श्री` / `कहां तक` ·
-   `मोटार मालिक मो.नं.` / `ड्राइवर का मो.नं.`
+   `मोटार मालिक मो.नं.` / `ड्रायवर का मो.नं.`
 3. **Goods table** (green headers) — `माल की जात | दाग | वजन | रेट | टोटल | एडवांस`
    with the diagonal watermark, flower art and red `लुज केला`, next to the red
    **किराया** box — `भाड़ा · बीमा · मंडी खर्च · फोम पत्र · (blank) · एडवांस · टोटल`.
 4. **Yellow `Pan No.` band + red `TO PAY`** + balance amount (`/-` suffix).
-5. **Footer** — `मालिक की सही` · `गवाह` · `बाकी : <company>` + vertical printer mark.
+5. **Footer** — `मालिक की सही` · `गवाह` · `वास्ते : <full company name, red>` +
+   vertical printer mark.
 
 Amounts print exactly like the original: plain figures, no ₹ symbol and no digit grouping
 (e.g. `69120`), with `/-` on TO PAY and टोटल.
