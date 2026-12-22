@@ -20,10 +20,8 @@ body {
 
 /* ---------- Print / receipt styles ---------- */
 
-.no-print {
-  display: none !important;
-}
-
+/* Elements marked .no-print (sidebars, toolbars, buttons) stay visible on
+   screen and are hidden only when printing. */
 @media print {
   body {
     background: #fff;
