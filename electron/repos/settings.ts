@@ -31,6 +31,7 @@ export const SETTINGS_DEFAULTS: Settings = {
   overlay_offset_x_mm: 0,
   overlay_offset_y_mm: 0,
   overlay_scale_pct: 100,
+  calib_map: '{}',
   auto_backup_daily: 0,
   backup_on_exit: 0,
   backup_dir: '',

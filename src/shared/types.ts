@@ -298,6 +298,12 @@ export interface Settings {
   overlay_offset_y_mm: number;
   /** Mode B: print scale in percent (50–200) */
   overlay_scale_pct: number;
+  /**
+   * Per-printer calibration, JSON: { "<printer name>": { "x": mm, "y": mm, "scale": pct } }.
+   * When the printer used for a Mode B print has an entry here it overrides the
+   * global overlay_offset_* / overlay_scale_pct values above.
+   */
+  calib_map: string;
   auto_backup_daily: number; // 0 | 1
   backup_on_exit: number; // 0 | 1
   backup_dir: string; // '' = default userData/backups
