@@ -57,10 +57,10 @@ function consumeReceiptNoTx(): string {
 }
 
 function validateInput(input: BookingInput): void {
-  if (!input.party_name || !input.party_name.trim()) throw new Error('Party name is required');
-  if (!input.truck_number || !input.truck_number.trim()) throw new Error('Truck number is required');
-  if (!input.booking_date || !/^\d{4}-\d{2}-\d{2}$/.test(input.booking_date)) {
-    throw new Error('Valid booking date is required');
+  // Every field on the ticket is optional: blank values are accepted and
+  // stored as-is. Only values that are actually present must be well formed.
+  if (input.booking_date && !/^\d{4}-\d{2}-\d{2}$/.test(input.booking_date)) {
+    throw new Error('Booking date must be in yyyy-MM-dd format');
   }
   for (const key of [
     'freight_paise',
