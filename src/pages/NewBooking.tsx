@@ -58,6 +58,8 @@ interface Form {
   advance_method: PaymentMethod;
   remarks: string;
   receiver_name: string; // receipt: पाने वाले श्री
+  l_value: string; // receipt: L serial box
+  w_value: string; // receipt: W serial box
 }
 
 function emptyForm(): Form {
@@ -91,6 +93,8 @@ function emptyForm(): Form {
     advance_method: 'Cash',
     remarks: '',
     receiver_name: '',
+    l_value: '',
+    w_value: '',
   };
 }
 
