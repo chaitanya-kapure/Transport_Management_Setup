@@ -189,6 +189,23 @@ const migrations: Migration[] = [
       `);
     },
   },
+  {
+    // v4: adopt the verified custom receipt paper size (254 x 190.5 mm, taken
+    // from the source PDF's MediaBox) and zero print margins. Only values that
+    // are still at the legacy untouched defaults are changed, so any paper size
+    // the operator already chose on purpose is preserved.
+    version: 4,
+    up: (d) => {
+      const setIfDefault = d.prepare(
+        "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value WHERE settings.value = ?"
+      );
+      setIfDefault.run('paper_width_mm', '254', '210');
+      setIfDefault.run('paper_height_mm', '190.5', '148');
+      for (const k of ['margin_top_mm', 'margin_right_mm', 'margin_bottom_mm', 'margin_left_mm']) {
+        setIfDefault.run(k, '0', '8');
+      }
+    },
+  },
 ];
 
 function migrate(d: DB): void {

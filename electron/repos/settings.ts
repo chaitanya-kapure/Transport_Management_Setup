@@ -13,13 +13,17 @@ export const SETTINGS_DEFAULTS: Settings = {
   receipt_next: 1,
   receipt_padding: 4,
   paper_size: 'custom',
-  paper_width_mm: 210,
-  paper_height_mm: 148,
+  // Verified from the source-of-truth PDF: MediaBox 720 x 540 pt = 254 x 190.5 mm
+  // (10 x 7.5 in). Never A4 — see docs/RECEIPT_FIELD_COORDINATES.md.
+  paper_width_mm: 254,
+  paper_height_mm: 190.5,
   landscape: 0,
-  margin_top_mm: 8,
-  margin_right_mm: 8,
-  margin_bottom_mm: 8,
-  margin_left_mm: 8,
+  // The ticket artwork fills the whole page (origin = page top-left), so the
+  // print margins must be zero — all offsets live inside the ticket layout.
+  margin_top_mm: 0,
+  margin_right_mm: 0,
+  margin_bottom_mm: 0,
+  margin_left_mm: 0,
   default_printer: '',
   default_copies: 1,
   receipt_footer: '',
