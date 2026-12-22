@@ -251,30 +251,34 @@ export default function ReceiptPreview() {
       </div>
 
       <div className="print-wrap flex flex-wrap justify-center gap-6 px-6 py-6">
-        <ModeColumn
-          mode="A"
-          title="Mode A — complete ticket"
-          hint="Original artwork + values. Print on blank paper."
-          booking={booking}
-          settings={tplSettings}
-          calib={calib}
-          paperW={w}
-          paperH={h}
-          busy={busy}
-          onPrint={() => void doPrint('A')}
-        />
-        <ModeColumn
-          mode="B"
-          title="Mode B — values only"
-          hint="For pre-printed stationery. Artwork is hidden while printing."
-          booking={booking}
-          settings={tplSettings}
-          calib={calib}
-          paperW={w}
-          paperH={h}
-          busy={busy}
-          onPrint={() => void doPrint('B')}
-        />
+        {only !== 'B' && (
+          <ModeColumn
+            mode="A"
+            title="Mode A — complete ticket"
+            hint="Original artwork + values. Print on blank paper."
+            booking={booking}
+            settings={tplSettings}
+            calib={calib}
+            paperW={w}
+            paperH={h}
+            busy={busy}
+            onPrint={() => void doPrint('A')}
+          />
+        )}
+        {only !== 'A' && (
+          <ModeColumn
+            mode="B"
+            title="Mode B — values only"
+            hint="For pre-printed stationery. Artwork is hidden while printing."
+            booking={booking}
+            settings={tplSettings}
+            calib={calib}
+            paperW={w}
+            paperH={h}
+            busy={busy}
+            onPrint={() => void doPrint('B')}
+          />
+        )}
       </div>
     </div>
   );
