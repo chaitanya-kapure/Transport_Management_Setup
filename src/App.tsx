@@ -28,6 +28,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
 
         <Route element={<Layout />}>
+          <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/bookings/new" element={<NewBooking />} />
           <Route path="/bookings" element={<AllBookings />} />
           <Route path="/bookings/:id/edit" element={<NewBooking />} />
