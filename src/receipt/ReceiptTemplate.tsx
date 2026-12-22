@@ -221,7 +221,7 @@ function Val({ b, children }: { b: FieldBox; children: React.ReactNode }) {
         alignItems: valign === 'top' ? 'flex-start' : valign === 'bottom' ? 'flex-end' : 'center',
       }}
     >
-      <span style={{ maxWidth: '100%', overflow: 'hidden' }}>{children}</span>
+      <span style={{ maxWidth: '100%', minWidth: 0, overflow: 'hidden' }}>{children}</span>
     </div>
   );
 }
