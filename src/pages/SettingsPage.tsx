@@ -63,13 +63,13 @@ function settingsToForm(s: Settings): FormState {
     overlay_offset_y_mm: String(s.overlay_offset_y_mm ?? 0),
     overlay_scale_pct: String(s.overlay_scale_pct ?? 100),
     paper_size: s.paper_size ?? 'custom',
-    paper_width_mm: String(s.paper_width_mm ?? 210),
-    paper_height_mm: String(s.paper_height_mm ?? 148),
+    paper_width_mm: String(s.paper_width_mm ?? 254),
+    paper_height_mm: String(s.paper_height_mm ?? 190.5),
     landscape: s.landscape === 1,
-    margin_top_mm: String(s.margin_top_mm ?? 8),
-    margin_right_mm: String(s.margin_right_mm ?? 8),
-    margin_bottom_mm: String(s.margin_bottom_mm ?? 8),
-    margin_left_mm: String(s.margin_left_mm ?? 8),
+    margin_top_mm: String(s.margin_top_mm ?? 0),
+    margin_right_mm: String(s.margin_right_mm ?? 0),
+    margin_bottom_mm: String(s.margin_bottom_mm ?? 0),
+    margin_left_mm: String(s.margin_left_mm ?? 0),
     default_printer: s.default_printer ?? '',
     default_copies: String(s.default_copies ?? 1),
     currency_symbol: s.currency_symbol ?? '₹',
@@ -487,6 +487,7 @@ export default function SettingsPage() {
               value={form.paper_size}
               onChange={(e) => onPaperSizeChange(e.target.value as PaperSize)}
             >
+              <option value="Ticket">Ticket (254 × 190.5 mm)</option>
               <option value="A4">A4 (210 × 297 mm)</option>
               <option value="A5">A5 (148 × 210 mm)</option>
               <option value="Letter">Letter (215.9 × 279.4 mm)</option>
