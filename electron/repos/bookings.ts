@@ -288,7 +288,6 @@ export function listBookings(query: BookingQuery = {}): Paged<Booking> {
     params.push(`${query.receipt_no.trim()}%`);
   }
   if (query.l) {
-    // Empty-string rows must still be findable when the operator searches for "".
     clauses.push('l_value LIKE ?');
     params.push(`${query.l.trim()}%`);
   }
