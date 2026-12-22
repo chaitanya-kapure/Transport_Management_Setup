@@ -585,7 +585,7 @@ export default function NewBooking() {
             7 · किराया (Freight & Charges)
           </h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <Field label="Freight — भाड़ा (₹)" required error={errors.freight}>
+            <Field label="Freight — भाड़ा (₹)" error={errors.freight}>
               <Input
                 inputMode="decimal"
                 value={form.freight}
