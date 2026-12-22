@@ -162,7 +162,7 @@ export function PageHeader({
               </button>
             )}
             {home && (
-              <button type="button" className={navBtn} onClick={() => navigate('/')} data-testid="nav-home">
+              <button type="button" className={navBtn} onClick={goHome} data-testid="nav-home">
                 <Home size={15} /> {homeLabel}
               </button>
             )}
