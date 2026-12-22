@@ -377,10 +377,30 @@ export default function NewBooking() {
     setDirty(false);
   }
 
+  /** Back/Home must never silently discard typed values. */
+  async function leave(where: 'back' | 'home') {
+    if (dirty) {
+      const ok = await confirm({
+        title: 'Discard unsaved changes?',
+        message: 'This ticket has changes that have not been saved yet.',
+        confirmLabel: 'Discard',
+        cancelLabel: 'Keep editing',
+      });
+      if (!ok) return;
+    }
+    if (where === 'home') navigate('/');
+    else if (window.history.length > 1) navigate(-1);
+    else navigate('/');
+  }
+
   if (loading) {
     return (
       <div>
-        <PageHeader title={isEdit ? 'Edit Booking' : 'New Booking'} />
+        <PageHeader
+          title={isEdit ? 'Edit Booking' : 'New Booking'}
+          onBack={() => void leave('back')}
+          onHome={() => void leave('home')}
+        />
         <Spinner label="Loading booking…" />
       </div>
     );
@@ -391,6 +411,8 @@ export default function NewBooking() {
       <PageHeader
         title={isEdit ? 'Edit Booking' : 'New Booking'}
         subtitle={isEdit ? `Receipt ${receiptNo}` : 'Fields follow the printed ticket order'}
+        onBack={() => void leave('back')}
+        onHome={() => void leave('home')}
       />
 
       <form
@@ -435,6 +457,20 @@ export default function NewBooking() {
             className="md:col-span-2 md:max-w-xs"
           >
             <Input value={receiptNo} readOnly disabled placeholder="Will be assigned" />
+          </Field>
+          <Field label="L (serial)" hint="Top-right L box of the ticket">
+            <Input
+              value={form.l_value}
+              onChange={(e) => update({ l_value: e.target.value })}
+              placeholder="e.g. 15035"
+            />
+          </Field>
+          <Field label="W (serial)" hint="Top-right W box of the ticket">
+            <Input
+              value={form.w_value}
+              onChange={(e) => update({ w_value: e.target.value })}
+              placeholder="e.g. 15035."
+            />
           </Field>
         </Section>
 
