@@ -24,10 +24,10 @@ export default function App() {
         <Route path="/receipt/:id" element={<ReceiptPreview />} />
         <Route path="/print-test" element={<PrintTest />} />
 
+        {/* Home is a standalone launcher: exactly two primary actions. */}
+        <Route path="/" element={<Home />} />
+
         <Route element={<Layout />}>
-          {/* Home = the two primary actions (new ticket / search tickets) */}
-          <Route path="/" element={<Home />} />
-          <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/bookings/new" element={<NewBooking />} />
           <Route path="/bookings" element={<AllBookings />} />
           <Route path="/bookings/:id/edit" element={<NewBooking />} />
