@@ -175,6 +175,10 @@ export interface BookingQuery {
   l?: string;
   /** Exact/startsWith match on the ticket's "W" serial box */
   w?: string;
+  /** Dedicated "ट्रक नं." filter (prefix match) */
+  truck?: string;
+  /** Dedicated "No." / receipt number filter (prefix match) */
+  receipt_no?: string;
   payment_status?: PaymentStatus | '';
   includeArchived?: boolean;
   sort_by?: 'booking_date' | 'receipt_no' | 'party_name' | 'freight_paise' | 'commission_paise' | 'balance_paise';

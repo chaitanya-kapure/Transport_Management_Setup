@@ -279,6 +279,23 @@ export function listBookings(query: BookingQuery = {}): Paged<Booking> {
     clauses.push('booking_date <= ?');
     params.push(query.to);
   }
+  if (query.truck) {
+    clauses.push('truck_number LIKE ?');
+    params.push(`${query.truck.trim().toUpperCase()}%`);
+  }
+  if (query.receipt_no) {
+    clauses.push('receipt_no LIKE ?');
+    params.push(`${query.receipt_no.trim()}%`);
+  }
+  if (query.l) {
+    // Empty-string rows must still be findable when the operator searches for "".
+    clauses.push('l_value LIKE ?');
+    params.push(`${query.l.trim()}%`);
+  }
+  if (query.w) {
+    clauses.push('w_value LIKE ?');
+    params.push(`${query.w.trim()}%`);
+  }
   if (query.payment_status) {
     clauses.push('payment_status = ?');
     params.push(query.payment_status);
