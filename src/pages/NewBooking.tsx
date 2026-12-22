@@ -477,7 +477,6 @@ export default function NewBooking() {
         <Section title="3 · Sender & Receiver (भेजने वाले श्री · पाने वाले श्री)">
           <Field
             label="Sender — भेजने वाले श्री"
-            required
             error={errors.party_name}
             hint="Pick an existing party or type a new one"
           >
