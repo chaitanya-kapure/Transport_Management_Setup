@@ -8,6 +8,7 @@ import {
   Eye,
   FileText,
   Pencil,
+  Printer,
   RefreshCw,
   RotateCcw,
   Trash2,
