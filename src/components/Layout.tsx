@@ -1,6 +1,7 @@
 import React from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
+  Home,
   LayoutDashboard,
   FilePlus2,
   List,
@@ -13,13 +14,14 @@ import {
 } from 'lucide-react';
 
 const nav = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/', label: 'Home', icon: Home, end: true },
   { to: '/bookings/new', label: 'New Booking', icon: FilePlus2 },
   { to: '/bookings', label: 'All Bookings', icon: List },
   { to: '/parties', label: 'Parties / Customers', icon: Users },
   { to: '/fleet', label: 'Trucks & Drivers', icon: Truck },
   { to: '/payments', label: 'Payments', icon: Wallet },
   { to: '/reports', label: 'Reports', icon: BarChart3 },
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/backup', label: 'Backup & Restore', icon: DatabaseBackup },
   { to: '/settings', label: 'Settings', icon: SettingsIcon },
 ];
