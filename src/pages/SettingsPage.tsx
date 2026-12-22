@@ -8,6 +8,9 @@ import { useToast } from '../components/Toast';
 
 /** Physical dimensions (mm) for the preset paper sizes. */
 const PAPER_PRESETS: Record<string, { w: number; h: number }> = {
+  // Verified from Maharashtra_Faenal_First_Design.pdf: MediaBox 720 x 540 pt
+  // = 254 x 190.5 mm (10 x 7.5 in) — the ticket's own paper, never A4.
+  Ticket: { w: 254, h: 190.5 },
   A4: { w: 210, h: 297 },
   A5: { w: 148, h: 210 },
   Letter: { w: 215.9, h: 279.4 },
