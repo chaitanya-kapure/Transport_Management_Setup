@@ -6,6 +6,45 @@ import type { PrinterInfo, Settings } from '../shared/types';
 import { PageHeader, Button, Field, Input, Select, EmptyState, Spinner } from '../components/ui';
 import { useToast } from '../components/Toast';
 
+/** One printer's Mode B calibration offset. */
+interface Calib {
+  x: number;
+  y: number;
+  scale: number;
+}
+
+const ZERO_CALIB: Calib = { x: 0, y: 0, scale: 100 };
+
+function readCalibMap(settings: Settings): Record<string, Calib> {
+  try {
+    const raw = JSON.parse(settings.calib_map || '{}') as Record<string, Partial<Calib>>;
+    const out: Record<string, Calib> = {};
+    for (const [k, v] of Object.entries(raw)) {
+      out[k] = {
+        x: typeof v.x === 'number' && Number.isFinite(v.x) ? v.x : 0,
+        y: typeof v.y === 'number' && Number.isFinite(v.y) ? v.y : 0,
+        scale: typeof v.scale === 'number' && Number.isFinite(v.scale) ? Math.min(200, Math.max(50, v.scale)) : 100,
+      };
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+/** Saved calibration for the selected printer, falling back to the global offsets. */
+function calibFor(settings: Settings, device: string): Calib {
+  if (device) {
+    const e = readCalibMap(settings)[device];
+    if (e) return e;
+  }
+  return {
+    x: settings.overlay_offset_x_mm || 0,
+    y: settings.overlay_offset_y_mm || 0,
+    scale: Math.min(200, Math.max(50, settings.overlay_scale_pct || 100)),
+  };
+}
+
 /** Small L-shaped corner marker drawn over the border rectangle corners. */
 function CornerMarker({ position }: { position: 'tl' | 'tr' | 'bl' | 'br' }) {
   const size = '5mm';
@@ -17,6 +56,11 @@ function CornerMarker({ position }: { position: 'tl' | 'tr' | 'bl' | 'br' }) {
   return <div style={style} />;
 }
 
+const clampNum = (v: string, min: number, max: number, fallback: number) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+};
+
 export default function PrintTest() {
   const toast = useToast();
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -26,6 +70,9 @@ export default function PrintTest() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [busy, setBusy] = useState(false);
+
+  // Draft calibration being edited (mm offsets + scale %).
+  const [cal, setCal] = useState<Calib>(ZERO_CALIB);
 
   useEffect(() => {
     (async () => {
@@ -38,6 +85,7 @@ export default function PrintTest() {
         setPrinters(pr);
         setDeviceName(s.default_printer || '');
         setCopies(s.default_copies >= 1 ? s.default_copies : 1);
+        setCal(calibFor(s, s.default_printer || ''));
       } catch (e) {
         setLoadError(errMessage(e));
       } finally {
@@ -46,9 +94,64 @@ export default function PrintTest() {
     })();
   }, []);
 
+  // Selecting another printer loads ITS saved calibration into the draft.
+  useEffect(() => {
+    if (settings) setCal(calibFor(settings, deviceName));
+  }, [deviceName, settings]);
+
   const printerLabel = deviceName
     ? printers.find((p) => p.name === deviceName)?.displayName ?? deviceName
     : 'System default';
+
+  async function saveCalibration() {
+    if (!settings) return;
+    setBusy(true);
+    try {
+      const patch: Partial<Settings> = {};
+      if (deviceName) {
+        const map = readCalibMap(settings);
+        map[deviceName] = cal;
+        patch.calib_map = JSON.stringify(map);
+      } else {
+        // No named printer selected: the values apply to every printer.
+        patch.overlay_offset_x_mm = cal.x;
+        patch.overlay_offset_y_mm = cal.y;
+        patch.overlay_scale_pct = cal.scale;
+      }
+      const s = await api.settings.update(patch);
+      setSettings(s);
+      toast.success(`Calibration saved for ${printerLabel}`);
+    } catch (e) {
+      toast.error(errMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function resetCalibration() {
+    if (!settings) return;
+    setBusy(true);
+    try {
+      const patch: Partial<Settings> = {};
+      if (deviceName) {
+        const map = readCalibMap(settings);
+        delete map[deviceName];
+        patch.calib_map = JSON.stringify(map);
+      } else {
+        patch.overlay_offset_x_mm = 0;
+        patch.overlay_offset_y_mm = 0;
+        patch.overlay_scale_pct = 100;
+      }
+      const s = await api.settings.update(patch);
+      setSettings(s);
+      setCal(ZERO_CALIB);
+      toast.success(`Calibration reset for ${printerLabel}`);
+    } catch (e) {
+      toast.error(errMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function doPrint() {
     if (!settings) return;
@@ -126,8 +229,8 @@ export default function PrintTest() {
   }
 
   // ---- Paper geometry (mm) -------------------------------------------------
-  const w = settings.paper_width_mm > 0 ? settings.paper_width_mm : 210;
-  const h = settings.paper_height_mm > 0 ? settings.paper_height_mm : 297;
+  const w = settings.paper_width_mm > 0 ? settings.paper_width_mm : 254;
+  const h = settings.paper_height_mm > 0 ? settings.paper_height_mm : 190.5;
   const mt = Math.max(0, settings.margin_top_mm);
   const mr = Math.max(0, settings.margin_right_mm);
   const mb = Math.max(0, settings.margin_bottom_mm);
@@ -145,23 +248,20 @@ export default function PrintTest() {
   const textSamples = [8, 10, 12, 14];
   const gridCells = ['Top Left', 'Top Center', 'Top Right', 'Bottom Left', 'Bottom Center', 'Bottom Right'];
 
-  // Mode B (pre-printed stationery): show the sheet exactly where values will land
-  const overlay = settings.print_mode === 'overlay';
-  const overlayStyle: React.CSSProperties = overlay
-    ? {
-        transform: `translate(${settings.overlay_offset_x_mm}mm, ${settings.overlay_offset_y_mm}mm) scale(${
-          settings.overlay_scale_pct / 100
-        })`,
-        transformOrigin: 'top left',
-      }
-    : {};
+  // Where the Mode B anchor sits on the page before calibration: the ticket
+  // artwork origin measured from the PDF (24.74, 9.39 mm). The crosshair below
+  // is then moved by exactly the draft calibration values, so
+  //   original coordinate + calibration offset = final position
+  // can be verified with a ruler on the printed sheet.
+  const anchorX = 24.74 - ml;
+  const anchorY = 9.39 - mt;
 
   return (
     <div className="min-h-full">
       <div className="no-print px-8 pt-7">
         <PageHeader
           title="Print Calibration"
-          subtitle="Verify paper size, margins and alignment before printing real receipts"
+          subtitle="Adjust the Mode B (values-only) position for the selected printer, then print a test page"
           actions={
             <Link
               to="/settings"
@@ -176,9 +276,9 @@ export default function PrintTest() {
         {/* Toolbar — hidden when printing */}
         <div className="mb-6 rounded-lg border border-slate-200 bg-white p-4">
           <div className="flex flex-wrap items-end gap-4">
-            <Field label="Printer" className="w-64">
+            <Field label="Printer" className="w-64" hint="Calibration is saved per printer">
               <Select value={deviceName} onChange={(e) => setDeviceName(e.target.value)}>
-                <option value="">System default</option>
+                <option value="">System default (applies to all)</option>
                 {printers.map((p) => (
                   <option key={p.name} value={p.name}>
                     {p.displayName}
@@ -186,7 +286,37 @@ export default function PrintTest() {
                 ))}
               </Select>
             </Field>
-            <Field label="Copies" className="w-28">
+            <Field label="X offset (mm)" className="w-28" hint="Negative = left">
+              <Input
+                type="number"
+                step="0.1"
+                min={-30}
+                max={30}
+                value={cal.x}
+                onChange={(e) => setCal((c) => ({ ...c, x: clampNum(e.target.value, -30, 30, 0) }))}
+              />
+            </Field>
+            <Field label="Y offset (mm)" className="w-28" hint="Negative = up">
+              <Input
+                type="number"
+                step="0.1"
+                min={-30}
+                max={30}
+                value={cal.y}
+                onChange={(e) => setCal((c) => ({ ...c, y: clampNum(e.target.value, -30, 30, 0) }))}
+              />
+            </Field>
+            <Field label="Scale (%)" className="w-24">
+              <Input
+                type="number"
+                step="1"
+                min={50}
+                max={200}
+                value={cal.scale}
+                onChange={(e) => setCal((c) => ({ ...c, scale: clampNum(e.target.value, 50, 200, 100) }))}
+              />
+            </Field>
+            <Field label="Copies" className="w-24">
               <Input
                 type="number"
                 min={1}
@@ -199,7 +329,13 @@ export default function PrintTest() {
                 }}
               />
             </Field>
-            <Button onClick={doPrint} disabled={busy}>
+            <Button onClick={() => void saveCalibration()} disabled={busy}>
+              Save
+            </Button>
+            <Button variant="secondary" onClick={() => void resetCalibration()} disabled={busy}>
+              Reset
+            </Button>
+            <Button variant="secondary" onClick={doPrint} disabled={busy}>
               <Printer size={15} />
               {busy ? 'Working…' : 'Print Test Page'}
             </Button>
@@ -208,6 +344,10 @@ export default function PrintTest() {
               Save as PDF
             </Button>
           </div>
+          <p className="mt-3 text-xs text-slate-500">
+            Formula used by Mode B printing: original PDF coordinate + calibration offset = final position.
+            Measure the crosshair on the printed sheet to verify.
+          </p>
         </div>
       </div>
 
@@ -220,8 +360,6 @@ export default function PrintTest() {
             minHeight: `${h}mm`,
             boxSizing: 'border-box',
             padding: `${mt}mm ${mr}mm ${mb}mm ${ml}mm`,
-            ...(overlay ? { background: 'transparent', boxShadow: 'none' } : {}),
-            ...overlayStyle,
           }}
         >
           {/* Border rectangle + corner markers */}
@@ -240,6 +378,28 @@ export default function PrintTest() {
             <CornerMarker position="tr" />
             <CornerMarker position="bl" />
             <CornerMarker position="br" />
+
+            {/* Mode B anchor: ticket artwork origin, shifted by the draft calibration */}
+            <div
+              style={{
+                position: 'absolute',
+                left: `${anchorX}mm`,
+                top: `${anchorY}mm`,
+                width: 0,
+                height: 0,
+                zIndex: 2,
+                pointerEvents: 'none',
+                transform: `translate(${cal.x}mm, ${cal.y}mm) scale(${cal.scale / 100})`,
+                transformOrigin: 'top left',
+              }}
+            >
+              <div style={{ position: 'absolute', left: '-10mm', top: 0, width: '20mm', borderTop: '0.4mm solid #000' }} />
+              <div style={{ position: 'absolute', top: '-10mm', left: 0, height: '20mm', borderLeft: '0.4mm solid #000' }} />
+              <span style={{ position: 'absolute', left: '1.5mm', top: '1mm', fontSize: '6pt', whiteSpace: 'nowrap' }}>
+                Mode B origin · x0={anchorX.toFixed(2)} y0={anchorY.toFixed(2)} mm · +({cal.x},{cal.y}) mm ·{' '}
+                {cal.scale}%
+              </span>
+            </div>
 
             {/* Horizontal ruler: 1 cm ticks with labels */}
             <div
@@ -328,7 +488,8 @@ export default function PrintTest() {
 
           {/* Info line */}
           <p style={{ margin: '2mm 0 0', fontSize: '8pt', fontFamily: 'Arial, sans-serif' }}>
-            Paper: {w}x{h} mm, Margins: {mt}/{mr}/{mb}/{ml} mm, Printer: {printerLabel}
+            Paper: {w}x{h} mm, Margins: {mt}/{mr}/{mb}/{ml} mm, Printer: {printerLabel}, Calibration: X {cal.x} mm /
+            Y {cal.y} mm / {cal.scale}%
           </p>
         </div>
       </div>
@@ -336,7 +497,8 @@ export default function PrintTest() {
       {/* Note — hidden when printing */}
       <div className="no-print px-8 pb-10">
         <div className="mx-auto max-w-[900px] rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          If the border is clipped or misaligned, adjust margins/paper size in Settings.
+          If the border is clipped or misaligned, first set the correct paper size and margins in Settings, then use
+          the X/Y offsets above for the remaining shift. Physical alignment must be checked on the actual printer.
         </div>
       </div>
     </div>
