@@ -116,6 +116,7 @@ export function PageHeader({
   backLabel = 'Back',
   onBack,
   homeLabel = 'Home',
+  onHome,
 }: {
   title: string;
   subtitle?: string;
@@ -128,6 +129,8 @@ export function PageHeader({
   /** intercept Back; when omitted the browser/Router history is popped */
   onBack?: () => void;
   homeLabel?: string;
+  /** intercept Home; when omitted navigates to "/" */
+  onHome?: () => void;
 }) {
   const navigate = useNavigate();
 
@@ -137,6 +140,11 @@ export function PageHeader({
       return;
     }
     if (window.history.length > 1) navigate(-1);
+    else navigate('/');
+  };
+
+  const goHome = () => {
+    if (onHome) onHome();
     else navigate('/');
   };
 
