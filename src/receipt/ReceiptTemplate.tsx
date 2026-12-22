@@ -1,290 +1,231 @@
 import React from 'react';
 import type { Booking, Settings } from '../shared/types';
-import ganeshaImg from '../assets/ganesha.png';
-import truckImg from '../assets/truck.png';
-import flowersImg from '../assets/flowers.png';
-import whatsappImg from '../assets/whatsapp.png';
+import ticketBg from '../assets/ticket-bg.jpg';
+import {
+  ART_H_MM,
+  ART_W_MM,
+  DATE_BOX_H,
+  DATE_BOX_Y,
+  F_DRIVER_MOBILE,
+  F_DATE,
+  F_GOODS_ADVANCE,
+  F_GOODS_DAG,
+  F_GOODS_JAT,
+  F_GOODS_RATE,
+  F_GOODS_TOTAL,
+  F_GOODS_WEIGHT,
+  F_K_ADVANCE,
+  F_K_FOAM,
+  F_K_FREIGHT,
+  F_K_INSURANCE,
+  F_K_MANDI,
+  F_K_OTHER,
+  F_LOAD_FROM,
+  F_LOAD_TO,
+  F_L,
+  F_NO,
+  F_OWNER_MOBILE,
+  F_RECEIVER,
+  F_SENDER,
+  F_TO_PAY,
+  F_TOTAL,
+  F_TRUCK,
+  F_W,
+  PAGE_H_MM,
+  PAGE_W_MM,
+  type FieldBox,
+} from './ticketLayout';
 
 /**
- * Exact replica of the client's original Maharashtra Haryana Transport Co.
- * handwritten-format ticket (photograph supplied by the client, Dec 2026).
+ * The client's original Maharashtra Haryana Transport Service ticket, rendered
+ * straight from the supplied design PDF:
  *
- * Layout (top → bottom), matching the reference photograph:
- *  - Blue frame + cream paper
- *  - Letterhead: religious line, "(रैवर न्यायालय के अन्तर्गत)", Ganesha + truck photos,
- *    yellow Hindi company name, indigo pill tagline, English name + tagline,
- *    WhatsApp icon + phone numbers, L/W/No. box, red address band
- *  - 4 form rows: ट्रक नं. / दिनांक boxes, भेजने वाले श्री / कहां से,
- *    पाने वाले श्री / कहां तक, मोटार मालिक मो.नं. / ड्रायवर का मो.नं.
- *  - Goods table (green headers: माल की जात | दाग | वजन | रेट | टोटल | एडवांस)
- *    with diagonal watermark + लुज केला flower art, plus red किराया box
- *    (भाड़ा / बीमा / मंडी खर्च / फोम पत्र / blank / एडवांस / टोटल)
- *  - Yellow "Pan No." band + red "TO PAY" + amount
- *  - Footer: मालिक की सही / गवाह / वास्ते : <company in red> + vertical printer mark
+ *   Maharashtra_Faenal_First_Design.pdf  (720 x 540 pt = 254 x 190.5 mm)
+ *   └─ full-page raster decoded by scripts/make_ticket_bg.py
+ *        -> src/assets/ticket-bg.jpg  (cyan artboard margin removed)
  *
- * Print modes (Settings → Receipt & Print):
- *  - Mode A 'full'   : complete ticket (all fixed text printed)
- *  - Mode B 'overlay': fixed text/borders/backgrounds hidden (class .fx kept for
- *    layout), only variable values printed, shifted by overlay_offset_x/y_mm and
- *    scaled by overlay_scale_pct — for the client's pre-printed stationery.
+ * Every changing value is placed at its measured millimetre coordinate from
+ * src/receipt/ticketLayout.ts, so the artwork and the values can never drift
+ * apart. The fixed Hindi/English labels, colours, borders, images and footer
+ * come from the artwork itself and are never re-typed in HTML.
  *
- * Amounts are printed exactly like the original: plain rupees, no ₹, no
- * grouping (e.g. "69120"), "/-" suffix on TO PAY and टोटल.
+ * Modes
+ *   'A' — complete ticket: original artwork + values (printable on blank paper)
+ *   'B' — pre-printed stationery: values only. The artwork is shown on screen as
+ *         a positioning aid and is hidden by @media print, so nothing but the
+ *         variable values reaches the printer.
+ *
+ * Amounts keep the original's plain-rupee style (no ₹, no grouping), with the
+ * "/-" suffix on TO PAY and टोटल exactly as the previous release printed them.
  */
 export default function ReceiptTemplate({
   booking,
   settings,
+  mode,
+  calib,
+  paperWidthMm,
+  paperHeightMm,
 }: {
   booking: Booking;
   settings: Settings;
+  /** overrides settings.print_mode when given */
+  mode?: 'A' | 'B';
+  /** printer-specific Mode B calibration; falls back to the global settings */
+  calib?: { x: number; y: number; scale: number };
+  /** effective paper size (orientation already folded in) */
+  paperWidthMm?: number;
+  paperHeightMm?: number;
 }) {
-  const overlay = settings.print_mode === 'overlay';
-  const scale = Math.min(200, Math.max(50, settings.overlay_scale_pct || 100)) / 100;
-  const dx = settings.overlay_offset_x_mm || 0;
-  const dy = settings.overlay_offset_y_mm || 0;
+  const resolved: 'A' | 'B' =
+    mode ?? (settings.print_mode === 'overlay' ? 'B' : 'A');
+  const overlay = resolved === 'B';
+
+  const c = calib ?? {
+    x: settings.overlay_offset_x_mm || 0,
+    y: settings.overlay_offset_y_mm || 0,
+    scale: Math.min(200, Math.max(50, settings.overlay_scale_pct || 100)) / 100,
+  };
+
+  const paperW = paperWidthMm ?? settings.paper_width_mm;
+  const paperH = paperHeightMm ?? settings.paper_height_mm;
+  // The 254 x 190.5 mm ticket page is centred inside the configured paper.
+  // With the default paper the offset is exactly 0, so measured coordinates
+  // map 1:1 onto the sheet.
+  const offX = (paperW - PAGE_W_MM) / 2;
+  const offY = (paperH - PAGE_H_MM) / 2;
+  const tx = overlay ? offX + c.x : offX;
+  const ty = overlay ? offY + c.y : offY;
+  const scale = overlay ? c.scale : 1;
 
   const amt = (paise: number) => {
     const r = paise / 100;
     return Number.isInteger(r) ? String(r) : r.toFixed(2);
   };
-  const total = booking.total_payable_paise;
-  const toPay = booking.balance_paise; // balance = what remains "TO PAY"
 
-  // 2026-11-03 → [0,3,/,1,1,/,2,0,2,6] (DD/MM/YYYY boxes, as on the original)
-  const [y, m, d] = (booking.booking_date || '').split('-');
-  const dateCells =
-    y && m && d && y.length === 4 && m.length === 2 && d.length === 2
-      ? [d[0], d[1], '/', m[0], m[1], '/', y[0], y[1], y[2], y[3]]
-      : ['', '', '/', '', '', '/', '', '', '', ''];
+  const goodsTotal =
+    booking.quantity && booking.rate_paise > 0
+      ? amt(Math.round(Number(booking.quantity) * booking.rate_paise) || 0)
+      : '';
 
-  const phoneLines = (settings.business_contact || '')
-    .split(/[\n,]/)
-    .map((s) => s.trim())
-    .filter(Boolean);
+  // 2026-11-03 -> ['2','0','2','6' ...] laid out as DD MM YYYY in the eight
+  // measured boxes (the artwork contains no separator glyphs between them).
+  const [yy, mm, dd] = (booking.booking_date || '').split('-');
+  const dateDigits =
+    yy?.length === 4 && mm?.length === 2 && dd?.length === 2
+      ? [dd[0], dd[1], mm[0], mm[1], yy[0], yy[1], yy[2], yy[3]]
+      : ['', '', '', '', '', '', '', ''];
 
-  // Footer prints the full company name as on the original
-  // ("…ट्रांसपोर्ट कंपनी"), while the heading uses the short "…कं."
-  const footerCo = /कं\.$/.test(settings.business_name.trim())
-    ? settings.business_name.trim().replace(/कं\.$/, 'कंपनी')
-    : settings.business_name;
+  // Legacy rows (created before schema v3) have an empty w_value — keep the
+  // old global serial so nothing that used to print disappears.
+  const wValue = booking.w_value?.trim() || settings.lw_serial || '';
 
   return (
     <div
-      className={`receipt-paper ticket${overlay ? ' overlay-mode' : ''}`}
-      style={{
-        width: `${settings.paper_width_mm}mm`,
-        minHeight: `${settings.paper_height_mm}mm`,
-        boxSizing: 'border-box',
-        padding: `${settings.margin_top_mm}mm ${settings.margin_right_mm}mm ${settings.margin_bottom_mm}mm ${settings.margin_left_mm}mm`,
-        fontSize: '8.6pt',
-        lineHeight: 1.25,
-        color: '#000',
-        transform: overlay ? `translate(${dx}mm, ${dy}mm) scale(${scale})` : undefined,
-        transformOrigin: 'top left',
-      }}
+      className="tk-stage receipt-paper"
+      style={{ width: `${paperW}mm`, height: `${paperH}mm` }}
     >
-      <div className="ticket-inner">
-        {/* ================= LETTERHEAD ================= */}
-        <div className="th-head fx-block">
-          <div className="th-top">
-            <span className="th-jai">॥ जय माँ भन मोरीवाली की जय ॥</span>
-            <span className="th-court">(रैवर न्यायालय के अन्तर्गत )</span>
-          </div>
+      <div
+        className="tk-page"
+        style={{
+          left: 0,
+          top: 0,
+          width: `${PAGE_W_MM}mm`,
+          height: `${PAGE_H_MM}mm`,
+          transform: `translate(${tx}mm, ${ty}mm) scale(${scale})`,
+        }}
+      >
+        {/* Original artwork — the single source of truth for all fixed content */}
+        <img
+          className={`tk-bg${overlay ? ' tk-bg--preview' : ''}`}
+          src={ticketBg}
+          alt=""
+          draggable={false}
+        />
 
-          <div className="th-main">
-            <div className="th-art">
-              <img src={ganeshaImg} alt="" className="th-ganesha" />
-              <img src={truckImg} alt="" className="th-truck" />
-            </div>
+        {/* ---------- Top-right serial boxes ---------- */}
+        <Val b={F_L}>{booking.l_value || ''}</Val>
+        <Val b={F_W}>{wValue}</Val>
+        <Val b={F_NO}>{booking.receipt_no}</Val>
 
-            <div className="th-center">
-              <div className="th-name-hi">{settings.business_name}</div>
-              <div className="th-pill">ट्रांसपोर्ट कॉन्ट्रैक्टर्स एवं कमिशन एजेन्ट</div>
-              <div className="th-name-en">{settings.business_name_en}</div>
-              <div className="th-tag-en">Transport Contratcers And Commision Agent</div>
-            </div>
+        {/* ---------- Form rows ---------- */}
+        <Val b={F_TRUCK}>{booking.truck_number}</Val>
+        {dateDigits.map((d, i) => (
+          <Val key={`d${i}`} b={F_DATE[i]}>
+            {d}
+          </Val>
+        ))}
+        <Val b={F_SENDER}>{booking.party_name}</Val>
+        <Val b={F_LOAD_FROM}>{booking.loading_location}</Val>
+        <Val b={F_RECEIVER}>{booking.receiver_name}</Val>
+        <Val b={F_LOAD_TO}>{booking.unloading_location}</Val>
+        <Val b={F_OWNER_MOBILE}>{booking.truck_owner_mobile}</Val>
+        <Val b={F_DRIVER_MOBILE}>{booking.driver_mobile}</Val>
 
-            <div className="th-right">
-              <div className="th-phones">
-                <img src={whatsappImg} alt="" className="th-wa fx-block" />
-                <div className="th-phone-nums">
-                  {phoneLines.map((p) => (
-                    <div key={p}>{p}</div>
-                  ))}
-                </div>
-              </div>
-              <table className="th-lwno">
-                <tbody>
-                  <tr>
-                    <td className="lw-k">L</td>
-                    <td className="lw-v">{/* blank on original */}</td>
-                  </tr>
-                  <tr>
-                    <td className="lw-k">W</td>
-                    <td className="lw-v lw-hand">{settings.lw_serial}</td>
-                  </tr>
-                  <tr>
-                    <td className="lw-k lw-no">No.</td>
-                    <td className="lw-v lw-hand lw-receipt">{booking.receipt_no}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
+        {/* ---------- Goods table (one tall body row) ---------- */}
+        <Val b={F_GOODS_JAT}>{booking.goods_description}</Val>
+        <Val b={F_GOODS_DAG}>{booking.goods_marks}</Val>
+        <Val b={F_GOODS_WEIGHT}>{booking.quantity}</Val>
+        <Val b={F_GOODS_RATE}>{booking.rate_paise > 0 ? amt(booking.rate_paise) : ''}</Val>
+        <Val b={F_GOODS_TOTAL}>{goodsTotal}</Val>
+        <Val b={F_GOODS_ADVANCE}>{booking.paid_paise > 0 ? amt(booking.paid_paise) : ''}</Val>
 
-          <div className="th-address">{settings.business_address}</div>
-        </div>
+        {/* ---------- किराया box ---------- */}
+        <Val b={F_K_FREIGHT}>{amt(booking.freight_paise)}</Val>
+        <Val b={F_K_INSURANCE}>{booking.insurance_paise > 0 ? amt(booking.insurance_paise) : ''}</Val>
+        <Val b={F_K_MANDI}>{booking.mandi_charges_paise > 0 ? amt(booking.mandi_charges_paise) : ''}</Val>
+        <Val b={F_K_FOAM}>{booking.foam_charges_paise > 0 ? amt(booking.foam_charges_paise) : ''}</Val>
+        <Val b={F_K_OTHER}>{booking.other_charges_paise > 0 ? amt(booking.other_charges_paise) : ''}</Val>
+        <Val b={F_K_ADVANCE}>{booking.paid_paise > 0 ? amt(booking.paid_paise) : ''}</Val>
 
-        {/* ================= FORM ROWS ================= */}
-        <div className="tk-rows">
-          <div className="tk-row">
-            <span className="tk-lbl">ट्रक नं.</span>
-            <span className="tk-line">{booking.truck_number}</span>
-            <span className="tk-lbl">दिनांक :</span>
-            <span className="tk-dates">
-              {dateCells.map((c, i) => (
-                <span className={`tk-dbox${c === '/' ? ' sep' : ''}`} key={i}>
-                  {c}
-                </span>
-              ))}
-            </span>
-          </div>
-
-          <div className="tk-row">
-            <span className="tk-lbl">भेजने वाले श्री</span>
-            <span className="tk-line">{booking.party_name}</span>
-            <span className="tk-lbl">कहां से</span>
-            <span className="tk-line tk-line-r">{booking.loading_location}</span>
-          </div>
-
-          <div className="tk-row">
-            <span className="tk-lbl">पाने वाले श्री</span>
-            <span className="tk-line">{booking.receiver_name}</span>
-            <span className="tk-lbl">कहां तक</span>
-            <span className="tk-line tk-line-r">{booking.unloading_location}</span>
-          </div>
-
-          <div className="tk-row">
-            <span className="tk-lbl">मोटार मालिक मो.नं.</span>
-            <span className="tk-line">{booking.truck_owner_mobile}</span>
-            <span className="tk-lbl">ड्रायवर का मो.नं.</span>
-            <span className="tk-line tk-line-r">{booking.driver_mobile}</span>
-          </div>
-        </div>
-
-        {/* ================= GOODS TABLE + किराया BOX ================= */}
-        <div className="tk-table-wrap">
-          <div className="tk-left">
-            <table className="tk-goods">
-              <thead>
-                <tr>
-                  <th className="g-h g-h-jat">माल की जात</th>
-                  <th className="g-h">दाग</th>
-                  <th className="g-h">वजन</th>
-                  <th className="g-h">रेट</th>
-                  <th className="g-h">टोटल</th>
-                  <th className="g-h">एडवांस</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr className="g-body">
-                  <td className="g-c g-jat">
-                    <span className="g-val">{booking.goods_description}</span>
-                    <div className="g-art fx-block">
-                      <img src={flowersImg} alt="" className="g-flowers" />
-                      <div className="g-kela">लुज केला</div>
-                    </div>
-                  </td>
-                  <td className="g-c">
-                    <span className="g-val">{booking.goods_marks}</span>
-                  </td>
-                  <td className="g-c">
-                    <span className="g-val">{booking.quantity}</span>
-                  </td>
-                  <td className="g-c">
-                    <span className="g-val">{booking.rate_paise > 0 ? amt(booking.rate_paise) : ''}</span>
-                  </td>
-                  <td className="g-c">
-                    <span className="g-val">
-                      {booking.quantity && booking.rate_paise > 0
-                        ? amt(Math.round(Number(booking.quantity) * booking.rate_paise) || 0)
-                        : ''}
-                    </span>
-                  </td>
-                  <td className="g-c">
-                    <span className="g-val">{booking.paid_paise > 0 ? amt(booking.paid_paise) : ''}</span>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-
-            <div className="tk-panrow">
-              <span className="pan-cell fx-block">Pan No. {settings.pan_no}</span>
-              <span className="topay-cell fx-block">TO PAY</span>
-              <span className="pan-amt">{amt(toPay)}/-</span>
-            </div>
-          </div>
-
-          <table className="tk-kiraya">
-            <tbody>
-              <tr>
-                <th colSpan={2} className="k-head fx-block">
-                  किराया
-                </th>
-              </tr>
-              <tr>
-                <td className="k-lbl fx-block">भाड़ा</td>
-                <td className="k-val">{amt(booking.freight_paise)}</td>
-              </tr>
-              <tr>
-                <td className="k-lbl fx-block">बीमा</td>
-                <td className="k-val">{booking.insurance_paise > 0 ? amt(booking.insurance_paise) : ''}</td>
-              </tr>
-              <tr>
-                <td className="k-lbl fx-block">मंडी खर्च</td>
-                <td className="k-val">{booking.mandi_charges_paise > 0 ? amt(booking.mandi_charges_paise) : ''}</td>
-              </tr>
-              <tr>
-                <td className="k-lbl fx-block">फोम पत्र</td>
-                <td className="k-val">{booking.foam_charges_paise > 0 ? amt(booking.foam_charges_paise) : ''}</td>
-              </tr>
-              <tr>
-                <td className="k-lbl fx-block">&nbsp;</td>
-                <td className="k-val">{booking.other_charges_paise > 0 ? amt(booking.other_charges_paise) : ''}</td>
-              </tr>
-              <tr>
-                <td className="k-lbl fx-block">एडवांस</td>
-                <td className="k-val">{booking.paid_paise > 0 ? amt(booking.paid_paise) : ''}</td>
-              </tr>
-              <tr>
-                <td className="k-lbl k-total fx-block">टोटल</td>
-                <td className="k-val k-total">{amt(total)}/-</td>
-              </tr>
-            </tbody>
-          </table>
-
-          {/* diagonal watermark, exactly as on the original stationery */}
-          <div className="tk-watermark fx-block" aria-hidden>
-            Maharashtra Hariyana Transport Co.
-          </div>
-        </div>
-
-        {/* ================= FOOTER ================= */}
-        <div className="tk-footer">
-          <span className="ft-item fx-block">
-            मालिक की सही <span className="ft-rule" />
-          </span>
-          <span className="ft-item fx-block">
-            गवाह <span className="ft-rule" />
-          </span>
-          <span className="ft-item">
-            <span className="fx-block">वास्ते :</span>{' '}
-            <b className="ft-co">{footerCo}</b>
-          </span>
-        </div>
-
-        <div className="tk-printer fx-block">Om.Bsl.9284414546</div>
+        {/* ---------- Bottom band ---------- */}
+        <Val b={F_TO_PAY}>{booking.balance_paise > 0 ? `${amt(booking.balance_paise)}/-` : ''}</Val>
+        <Val b={F_TOTAL}>{`${amt(booking.total_payable_paise)}/-`}</Val>
       </div>
     </div>
   );
 }
+
+/** Absolutely-positioned variable value at its measured coordinate. */
+function Val({ b, children }: { b: FieldBox; children: React.ReactNode }) {
+  const {
+    x,
+    y,
+    w,
+    h,
+    align = 'left',
+    valign = 'middle',
+    size,
+    weight = 400,
+    color = '#101010',
+    padX = 0,
+    padY = 0,
+    wrap = false,
+  } = b;
+
+  return (
+    <div
+      className={`tk-f ${wrap ? 'tk-f--wrap' : 'tk-f--once'}`}
+      style={{
+        left: `${x}mm`,
+        top: `${y}mm`,
+        width: `${w}mm`,
+        height: `${h}mm`,
+        paddingLeft: `${padX}mm`,
+        paddingRight: `${padX}mm`,
+        paddingTop: `${padY}mm`,
+        paddingBottom: `${padY}mm`,
+        fontSize: `${size}pt`,
+        fontWeight: weight,
+        color,
+        justifyContent: align === 'center' ? 'center' : align === 'right' ? 'flex-end' : 'flex-start',
+        alignItems: valign === 'top' ? 'flex-start' : valign === 'bottom' ? 'flex-end' : 'center',
+      }}
+    >
+      <span style={{ maxWidth: '100%', overflow: 'hidden' }}>{children}</span>
+    </div>
+  );
+}
+
+/** Re-exported so pages can reason about the artwork without importing PIL. */
+export const TICKET_ARTWORK = { x: 24.74, y: 9.39, w: ART_W_MM, h: ART_H_MM };
+export const DATE_BOX_GEOMETRY = { y: DATE_BOX_Y, h: DATE_BOX_H };
