@@ -70,7 +70,7 @@ export default function ReceiptTemplate({
   settings: Settings;
   /** overrides settings.print_mode when given */
   mode?: 'A' | 'B';
-  /** printer-specific Mode B calibration; falls back to the global settings */
+  /** printer-specific Mode B calibration (mm offsets, scale in %); falls back to the global settings */
   calib?: { x: number; y: number; scale: number };
   /** effective paper size (orientation already folded in) */
   paperWidthMm?: number;
