@@ -95,7 +95,8 @@ export default function ReceiptTemplate({
   const offY = (paperH - PAGE_H_MM) / 2;
   const tx = overlay ? offX + c.x : offX;
   const ty = overlay ? offY + c.y : offY;
-  const scale = overlay ? c.scale : 1;
+  // calib.scale is a percentage (100 = 100%), CSS scale is a factor.
+  const scale = overlay ? c.scale / 100 : 1;
 
   const amt = (paise: number) => {
     const r = paise / 100;
