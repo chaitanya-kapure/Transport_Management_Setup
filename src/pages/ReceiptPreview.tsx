@@ -194,6 +194,8 @@ export default function ReceiptPreview() {
           .rv-col { display: none !important; }
           body[data-rv-print="A"] .rv-col--A,
           body[data-rv-print="B"] .rv-col--B { display: block !important; }
+          /* single-mode view (?only=A|B) prints that mode directly */
+          .rv-single .rv-col { display: block !important; }
         }
       `}</style>
 
