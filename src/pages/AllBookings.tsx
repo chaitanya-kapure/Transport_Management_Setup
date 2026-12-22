@@ -209,6 +209,8 @@ export default function AllBookings() {
       lines.push(
         [
           b.receipt_no,
+          b.l_value || '',
+          b.w_value || '',
           formatDate(b.booking_date, dateFormat),
           b.party_name,
           b.truck_number,
