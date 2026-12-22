@@ -6,7 +6,6 @@ import {
   ChevronsUpDown,
   Download,
   Eye,
-  FileText,
   Pencil,
   Printer,
   RefreshCw,
@@ -190,6 +189,8 @@ export default function AllBookings() {
     }
     const headers = [
       'Bill Number',
+      'L',
+      'W',
       'Date',
       'Party Name',
       'Truck Number',
@@ -393,9 +394,15 @@ export default function AllBookings() {
                   <tr key={b.id} className="text-slate-700 hover:bg-slate-50">
                     <td className="whitespace-nowrap px-3 py-2">
                       <div className="flex items-center gap-0.5">
-                        {iconBtn(Eye, 'View receipt', () => navigate(`/receipt/${b.id}`))}
+                        {iconBtn(Eye, 'Open receipt', () => navigate(`/receipt/${b.id}`))}
+                        {iconBtn(Printer, 'Print Mode A (complete ticket)', () => navigate(`/receipt/${b.id}?print=A`))}
+                        {iconBtn(
+                          Printer,
+                          'Print Mode B (values only)',
+                          () => navigate(`/receipt/${b.id}?print=B`),
+                          'text-slate-500 hover:text-blue-700'
+                        )}
                         {iconBtn(Pencil, 'Edit booking', () => navigate(`/bookings/${b.id}/edit`))}
-                        {iconBtn(FileText, 'Open receipt', () => navigate(`/receipt/${b.id}`))}
                         {includeArchived && b.archived
                           ? iconBtn(RotateCcw, 'Restore booking', () => void restoreBooking(b), 'text-slate-500 hover:text-green-700')
                           : iconBtn(
@@ -414,6 +421,8 @@ export default function AllBookings() {
                         </span>
                       )}
                     </td>
+                    <td className="whitespace-nowrap px-3 py-2 font-mono text-xs">{b.l_value || '—'}</td>
+                    <td className="whitespace-nowrap px-3 py-2 font-mono text-xs">{b.w_value || '—'}</td>
                     <td className="whitespace-nowrap px-3 py-2">{formatDate(b.booking_date, dateFormat)}</td>
                     <td className="max-w-[180px] truncate px-3 py-2" title={b.party_name}>
                       {b.party_name}
