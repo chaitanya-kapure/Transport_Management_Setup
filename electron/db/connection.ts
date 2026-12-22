@@ -196,13 +196,19 @@ const migrations: Migration[] = [
     // the operator already chose on purpose is preserved.
     version: 4,
     up: (d) => {
-      const setIfDefault = d.prepare(
-        "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value WHERE settings.value = ?"
-      );
-      setIfDefault.run('paper_width_mm', '254', '210');
-      setIfDefault.run('paper_height_mm', '190.5', '148');
-      for (const k of ['margin_top_mm', 'margin_right_mm', 'margin_bottom_mm', 'margin_left_mm']) {
-        setIfDefault.run(k, '0', '8');
+      const ensure = d.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)');
+      const setIf = d.prepare('UPDATE settings SET value = ? WHERE key = ? AND value = ?');
+      const adopt: [string, string, string][] = [
+        ['paper_width_mm', '254', '210'],
+        ['paper_height_mm', '190.5', '148'],
+        ['margin_top_mm', '0', '8'],
+        ['margin_right_mm', '0', '8'],
+        ['margin_bottom_mm', '0', '8'],
+        ['margin_left_mm', '0', '8'],
+      ];
+      for (const [key, fresh, legacy] of adopt) {
+        ensure.run(key, fresh);
+        setIf.run(fresh, key, legacy);
       }
     },
   },
