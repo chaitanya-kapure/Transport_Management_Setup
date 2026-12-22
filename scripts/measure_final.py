@@ -101,8 +101,10 @@ def main():
 
     # ---------- date boxes ----------
     y = 425
-    seg = dark[y, 1150:1950]
-    dboxes = runs(seg, 3)
+    seg = a[y, 1150:1950]
+    R, G, B = seg[:, 0], seg[:, 1], seg[:, 2]
+    gray = (np.abs(R - G) < 20) & (np.abs(G - B) < 20) & (R > 110) & (R < 235)
+    dboxes = runs(gray, 3)
     out["date_boxes_px"] = [(s + 1150, e + 1150) for s, e in dboxes]
     # vertical extent from left border of box 1
     x1 = out["date_boxes_px"][0][0]
