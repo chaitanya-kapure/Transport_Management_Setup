@@ -141,7 +141,7 @@ export default function AllBookings() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedSearch, from, to, paymentStatus, includeArchived, sortBy, sortDir, page, reloadKey]);
+  }, [debouncedSearch, from, to, truckNo, receiptNo, lValue, wValue, paymentStatus, includeArchived, sortBy, sortDir, page, reloadKey]);
 
   const refresh = () => setReloadKey((k) => k + 1);
 
@@ -283,6 +283,36 @@ export default function AllBookings() {
           </Field>
           <Field label="To">
             <Input type="date" value={to} onChange={(e) => { setTo(e.target.value); setPage(1); }} />
+          </Field>
+          <Field label="Truck No.">
+            <Input
+              value={truckNo}
+              onChange={(e) => { setTruckNo(e.target.value.toUpperCase()); setPage(1); }}
+              placeholder="MH12…"
+              className="w-32 uppercase"
+            />
+          </Field>
+          <Field label="Receipt No.">
+            <Input
+              value={receiptNo}
+              onChange={(e) => { setReceiptNo(e.target.value); setPage(1); }}
+              placeholder="TR-0001"
+              className="w-32"
+            />
+          </Field>
+          <Field label="L">
+            <Input
+              value={lValue}
+              onChange={(e) => { setLValue(e.target.value); setPage(1); }}
+              className="w-24"
+            />
+          </Field>
+          <Field label="W">
+            <Input
+              value={wValue}
+              onChange={(e) => { setWValue(e.target.value); setPage(1); }}
+              className="w-24"
+            />
           </Field>
           <Field label="Payment Status">
             <Select
