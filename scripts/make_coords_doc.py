@@ -195,14 +195,17 @@ def main():
     ul_rows = []
     for name in ['truck', 'sender', 'kahanse', 'receiver', 'kahantak', 'owner', 'driver']:
         entries = m['underlines'].get(name, [])
-        # longest segment of the first line that has one
-        best = None
-        for e in entries:
-            for s in e['segs']:
-                if best is None or s['w'] > best['w']:
-                    best = s
-        if best:
-            ul_rows.append([name, f(best['y']), f(best['x']), f(best['x2']), f(best['w'])])
+        segs = sorted({(s['x'], s['x2'], s['w'], s['y']) for e in entries for s in e['segs']})
+        if not segs:
+            continue
+        # मोटार मालिक and ड्रायवर share one row: first segment = owner, last = driver
+        if name == 'owner':
+            s = segs[0]
+        elif name == 'driver':
+            s = segs[-1] if len(segs) > 1 else segs[0]
+        else:
+            s = max(segs, key=lambda v: v[2])
+        ul_rows.append([name, f(s[3]), f(s[0]), f(s[1]), f(s[2])])
     add(table(['Row', 'y', 'x start', 'x end', 'length'], ul_rows))
     add('')
     add('### दिनांक : eight date boxes (DD MM YYYY)')
