@@ -142,12 +142,17 @@ export default function ReceiptPreview() {
     }
   }, [settings, busy, w, h, toast]);
 
-  // Auto-print when arriving via "Save & Print" (?print=1)
+  // Auto-print when arriving via "Save & Print" (?print=1) or a reprint action
+  // (?print=A / ?print=B). Printing never writes to the database, so a reprint
+  // can not create duplicate bookings or payments.
   useEffect(() => {
-    if (booking && settings && searchParams.get('print') === '1' && !autoPrinted.current) {
-      autoPrinted.current = true;
-      const mode: Mode = settings.print_mode === 'overlay' ? 'B' : 'A';
-      void doPrint(mode);
+    if (booking && settings && !autoPrinted.current) {
+      const p = searchParams.get('print');
+      if (p === '1' || p === 'A' || p === 'B') {
+        autoPrinted.current = true;
+        const mode: Mode = p === 'A' || p === 'B' ? p : settings.print_mode === 'overlay' ? 'B' : 'A';
+        void doPrint(mode);
+      }
     }
   }, [booking, settings, searchParams, doPrint]);
 
