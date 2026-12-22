@@ -352,7 +352,7 @@ export default function AllBookings() {
             <EmptyState
               title="No bookings found"
               message={
-                debouncedSearch || from || to || paymentStatus
+                debouncedSearch || from || to || truckNo || receiptNo || lValue || wValue || paymentStatus
                   ? 'No records match your filters. Try adjusting the search or clearing filters.'
                   : 'You have not created any bookings yet.'
               }
