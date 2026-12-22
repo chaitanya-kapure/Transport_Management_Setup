@@ -100,20 +100,70 @@ export function Badge({ value, className = '' }: { value: string; className?: st
   );
 }
 
+/**
+ * Standard secondary-screen header.
+ *
+ * Every secondary screen MUST expose both a Back and a Home control
+ * (project requirement §Navigation). Pass `onBack` to intercept Back — e.g. the
+ * booking form shows an unsaved-changes confirmation before leaving.
+ */
 export function PageHeader({
   title,
   subtitle,
   actions,
+  back = true,
+  home = true,
+  backLabel = 'Back',
+  onBack,
+  homeLabel = 'Home',
 }: {
   title: string;
   subtitle?: string;
   actions?: React.ReactNode;
+  /** show the Back button (default true) */
+  back?: boolean;
+  /** show the Home button (default true) */
+  home?: boolean;
+  backLabel?: string;
+  /** intercept Back; when omitted the browser/Router history is popped */
+  onBack?: () => void;
+  homeLabel?: string;
 }) {
+  const navigate = useNavigate();
+
+  const goBack = () => {
+    if (onBack) {
+      onBack();
+      return;
+    }
+    if (window.history.length > 1) navigate(-1);
+    else navigate('/');
+  };
+
+  const navBtn =
+    'inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50';
+
   return (
     <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
+      <div className="flex min-w-0 items-start gap-3">
+        {(back || home) && (
+          <div className="mt-0.5 flex shrink-0 items-center gap-2">
+            {back && (
+              <button type="button" className={navBtn} onClick={goBack} data-testid="nav-back">
+                <ArrowLeft size={15} /> {backLabel}
+              </button>
+            )}
+            {home && (
+              <button type="button" className={navBtn} onClick={() => navigate('/')} data-testid="nav-home">
+                <Home size={15} /> {homeLabel}
+              </button>
+            )}
+          </div>
+        )}
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{title}</h1>
+          {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
+        </div>
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
