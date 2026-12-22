@@ -83,7 +83,7 @@ export default function ReceiptTemplate({
   const c = calib ?? {
     x: settings.overlay_offset_x_mm || 0,
     y: settings.overlay_offset_y_mm || 0,
-    scale: Math.min(200, Math.max(50, settings.overlay_scale_pct || 100)) / 100,
+    scale: Math.min(200, Math.max(50, settings.overlay_scale_pct || 100)),
   };
 
   const paperW = paperWidthMm ?? settings.paper_width_mm;
