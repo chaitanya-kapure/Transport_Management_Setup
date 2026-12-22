@@ -255,19 +255,19 @@ export default function NewBooking() {
   const balancePaise = totalPayablePaise - paidPaise;
 
   // ---------- validation ----------
+  /**
+   * Every field on the ticket is optional: blank values are always accepted.
+   * Only values the operator actually typed are format-checked.
+   */
   function validate(): string | null {
     const errs: Record<string, string> = {};
     const amountMsg = 'Enter a valid amount (e.g. 15000 or 15000.50)';
 
-    if (!form.party_name.trim()) errs.party_name = 'Sender (भेजने वाले श्री) is required';
-    if (!form.truck_number.trim()) errs.truck_number = 'Truck number (ट्रक नं.) is required';
-
-    if (!form.booking_date || !DATE_RE.test(form.booking_date) || Number.isNaN(Date.parse(form.booking_date))) {
-      errs.booking_date = 'A valid booking date (दिनांक) is required';
+    if (form.booking_date && (!DATE_RE.test(form.booking_date) || Number.isNaN(Date.parse(form.booking_date)))) {
+      errs.booking_date = 'Enter a valid date';
     }
 
-    if (!form.freight.trim()) errs.freight = 'Freight (भाड़ा) is required';
-    else if (!isValidAmount(form.freight)) errs.freight = amountMsg;
+    if (!isValidAmount(form.freight)) errs.freight = amountMsg;
 
     if (!isValidAmount(form.insurance)) errs.insurance = amountMsg;
     if (!isValidAmount(form.mandi_charges)) errs.mandi_charges = amountMsg;
