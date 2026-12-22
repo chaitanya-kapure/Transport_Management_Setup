@@ -139,9 +139,18 @@ describe('booking creation & money math', () => {
     expect(pays[0].method).toBe('Cash');
   });
 
-  it('rejects invalid input', () => {
-    expect(() => bookings.createBooking(baseBooking({ party_name: '  ' }))).toThrow('Party name');
-    expect(() => bookings.createBooking(baseBooking({ truck_number: '' }))).toThrow('Truck number');
+  it('accepts blank optional fields but rejects malformed values', () => {
+    // Every ticket field is optional: a fully blank booking must save.
+    const blank = bookings.createBooking(
+      baseBooking({ party_name: '', truck_number: '', booking_date: '', freight_paise: 0 })
+    );
+    expect(blank.id).toBeGreaterThan(0);
+    expect(blank.party_name).toBe('');
+    expect(blank.truck_number).toBe('');
+    expect(blank.booking_date).toBe('');
+    expect(blank.receipt_no).toMatch(/^TR-\d+$/); // numbering still automatic
+
+    // Values that ARE entered must still be valid.
     expect(() => bookings.createBooking(baseBooking({ booking_date: '15/01/2026' }))).toThrow('date');
     expect(() => bookings.createBooking(baseBooking({ freight_paise: -5 }))).toThrow('Invalid amount');
   });
