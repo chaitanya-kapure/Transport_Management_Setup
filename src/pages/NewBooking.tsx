@@ -129,6 +129,8 @@ function fromBooking(b: Booking): Form {
     advance_method: 'Cash',
     remarks: b.remarks,
     receiver_name: b.receiver_name,
+    l_value: b.l_value || '',
+    w_value: b.w_value || '',
   };
 }
 
@@ -320,6 +322,8 @@ export default function NewBooking() {
       commission_paise: commissionPaise,
       receiver_name: form.receiver_name.trim(),
       remarks: form.remarks.trim(),
+      l_value: form.l_value.trim(),
+      w_value: form.w_value.trim(),
     };
 
     if (!isEdit) {
