@@ -265,11 +265,19 @@ def main():
     add('')
     add('## Footer signature lines')
     add('')
-    frows = []
+    add('Three handwritten signature rules (मालिक की सही · गवाह · वास्ते) plus the')
+    add('company-name rule at the right, all around y = 177.4 – 180 mm.')
+    add('')
+    # collapse the multi-pixel rows into one row per rule: same x range -> y range
+    rules = {}
     for line in m['footer_lines']:
         for s in line['segs']:
-            frows.append([f(line['y_mm']), f(s['x']), f(s['x2']), f(s['w'])])
-    add(table(['y', 'x start', 'x end', 'length'], frows))
+            key = (s['x'], s['x2'])
+            lo, hi = rules.get(key, (line['y_mm'], line['y_mm']))
+            rules[key] = (min(lo, line['y_mm']), max(hi, line['y_mm']))
+    add(table(['x start', 'x end', 'length', 'y range'],
+              [[f(k[0]), f(k[1]), f(round(k[1] - k[0], 2)), f'{f(v[0])} – {f(v[1])}']
+               for k, v in sorted(rules.items(), key=lambda kv: kv[0][0])]))
     add('')
     add('## Variable value boxes used by the template')
     add('')
