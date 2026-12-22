@@ -56,6 +56,10 @@ def spans(pdf: str):
         t = text.strip()
         if not t:
             return
+        # pypdf sometimes reports a zero text matrix for chunks that are
+        # positioned by preceding operators; their coordinates are unusable.
+        if tm[4] == 0 and tm[5] == 0:
+            return
         # combined user-space position
         x = cm[0] * tm[4] + cm[2] * tm[5] + cm[4]
         y = cm[1] * tm[4] + cm[3] * tm[5] + cm[5]
