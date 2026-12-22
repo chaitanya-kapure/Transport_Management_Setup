@@ -106,7 +106,7 @@ def main(paths):
             elif text == 'कोसली (HR)':
                 box = BOXES['load_to']
             elif text == '9992071220':
-                box = BOXES['owner_mobile']
+                box = BOXES['driver_mobile']
             elif text == 'लुज केला':
                 box = BOXES['goods_jat']
             elif text == '69120':
