@@ -165,7 +165,7 @@ electron-builder NSIS.
 |---|---|---|
 | A | Build & static gates (typecheck, production build) | ✅ |
 | B | Automated database suite incl. migrations v3/v4 | ✅ 39/39 |
-| C | Startup & route smoke tests | ✅ 5/5 |
+| C | Startup & route smoke tests | ✅ 6/6 |
 | D | Home screen, Back/Home navigation, unsaved-changes guard | ✅ (code + screenshots) |
 | E | Ticket form fields, L/W, Hindi labels, persistence | ✅ (suite + form screenshot) |
 | F | Mode A print output | ✅ PDF verified |
