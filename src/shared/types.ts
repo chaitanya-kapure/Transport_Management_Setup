@@ -264,7 +264,7 @@ export interface ReportResult {
 
 // ---------- Settings ----------
 
-export type PaperSize = 'A4' | 'A5' | 'Letter' | 'custom';
+export type PaperSize = 'A4' | 'A5' | 'Letter' | 'Ticket' | 'custom';
 
 export interface Settings {
   business_name: string;
