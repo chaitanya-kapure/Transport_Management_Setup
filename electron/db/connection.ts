@@ -174,6 +174,21 @@ const migrations: Migration[] = [
       `);
     },
   },
+  {
+    // v3: the ticket's top-right serial boxes "L" and "W" are per-ticket values
+    // (they were previously only a global settings string). Existing rows keep
+    // working: the column defaults to '' and the UI falls back to the legacy
+    // settings.lw_serial for W when the row is empty.
+    version: 3,
+    up: (d) => {
+      d.exec(`
+        ALTER TABLE bookings ADD COLUMN l_value TEXT NOT NULL DEFAULT '';
+        ALTER TABLE bookings ADD COLUMN w_value TEXT NOT NULL DEFAULT '';
+        CREATE INDEX IF NOT EXISTS idx_bookings_l ON bookings(l_value);
+        CREATE INDEX IF NOT EXISTS idx_bookings_w ON bookings(w_value);
+      `);
+    },
+  },
 ];
 
 function migrate(d: DB): void {

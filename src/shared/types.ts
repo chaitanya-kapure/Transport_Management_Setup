@@ -66,6 +66,10 @@ export interface Booking {
   goods_marks: string;
   /** Receipt: रेट (rate per unit, integer paise) */
   rate_paise: number;
+  /** Receipt header box "L" (serial) */
+  l_value: string;
+  /** Receipt header box "W" (serial) */
+  w_value: string;
   // Money (all amounts in integer paise)
   freight_paise: number;
   /** Receipt किराया box: बीमा */
