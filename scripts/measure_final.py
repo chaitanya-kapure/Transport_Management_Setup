@@ -198,8 +198,16 @@ def main():
         ymid = (rr[0][0] + rr[-1][1]) // 2
         r2 = redm[ymid]
         segs = runs(r2, 40)
-        out["address_band"] = bb(min(s for s, e in segs), rr[0][0],
-                                 max(e for s, e in segs), rr[-1][1])
+        y0, y1 = rr[0][0], rr[-1][1]
+        xs = np.where(redm[y0:y1 + 1].any(axis=0))[0]
+        out["address_band"] = bb(xs.min(), y0, xs.max(), y1)
+
+    # ---------- black text bands in the letterhead ----------
+    blk = a.sum(axis=2) < 250
+    out["header_black_text_bands"] = [
+        bb(195, s + 74, 1929, e + 74)
+        for s, e in runs(blk[74:430, 195:1930].sum(axis=1) > 60, 2)
+    ]
 
     # ---------- letterhead red border box ----------
     hdr_rows = [y for y in range(74, 460) if redm[y, 200:1930].sum() > 1400]
