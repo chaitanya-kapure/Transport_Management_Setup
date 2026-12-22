@@ -311,7 +311,7 @@ function ModeColumn({
 }) {
   return (
     <div className={`rv-col rv-col--${mode}`}>
-      <div className="mb-2 flex items-center justify-between gap-3">
+      <div className="no-print mb-2 flex items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-semibold text-slate-800">{title}</h2>
           <p className="text-xs text-slate-500">{hint}</p>
