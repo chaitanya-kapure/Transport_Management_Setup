@@ -443,7 +443,7 @@ export default function NewBooking() {
               ))}
             </datalist>
           </Field>
-          <Field label="Booking Date — दिनांक" required error={errors.booking_date}>
+          <Field label="Booking Date — दिनांक" error={errors.booking_date}>
             <Input
               type="date"
               value={form.booking_date}
