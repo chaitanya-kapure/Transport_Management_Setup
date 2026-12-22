@@ -121,9 +121,13 @@ function createWindow(): void {
               stage(`shot ${shot}`);
             }
             if (pdfOut) {
+              // Ticket paper: 254 x 190.5 mm = 10 x 7.5 in (verified from the
+              // source PDF's MediaBox). Override with SMOKE_PDF_W_IN/H_IN.
+              const pw = Number(process.env.SMOKE_PDF_W_IN) || 10;
+              const ph = Number(process.env.SMOKE_PDF_H_IN) || 7.5;
               const buf = await mainWindow!.webContents.printToPDF({
                 printBackground: true,
-                pageSize: { width: 8.2677, height: 5.8268 },
+                pageSize: { width: pw, height: ph },
                 margins: { top: 0, right: 0, bottom: 0, left: 0 },
               } as never);
               fs2.writeFileSync(pdfOut, buf);

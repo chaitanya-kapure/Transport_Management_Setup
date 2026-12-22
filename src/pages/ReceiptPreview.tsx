@@ -252,7 +252,7 @@ export default function ReceiptPreview() {
         )}
       </div>
 
-      <div className="print-wrap flex flex-wrap justify-center gap-6 px-6 py-6">
+      <div className={`print-wrap flex flex-wrap justify-center gap-6 px-6 py-6${only ? ' rv-single' : ''}`}>
         {only !== 'B' && (
           <ModeColumn
             mode="A"
