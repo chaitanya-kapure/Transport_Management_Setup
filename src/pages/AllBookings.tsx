@@ -25,6 +25,8 @@ type SortKey = NonNullable<BookingQuery['sort_by']>;
 
 const headers: { key?: SortKey; label: string; align?: 'right' }[] = [
   { key: 'receipt_no', label: 'Bill Number' },
+  { label: 'L' },
+  { label: 'W' },
   { key: 'booking_date', label: 'Date' },
   { key: 'party_name', label: 'Party Name' },
   { label: 'Truck Number' },
@@ -64,6 +66,11 @@ export default function AllBookings() {
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
+  // Dedicated ticket filters (§Search by date, truck no, receipt/No., L, W)
+  const [truckNo, setTruckNo] = useState('');
+  const [receiptNo, setReceiptNo] = useState('');
+  const [lValue, setLValue] = useState('');
+  const [wValue, setWValue] = useState('');
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus | ''>('');
   const [includeArchived, setIncludeArchived] = useState(false);
   const [page, setPage] = useState(1);
