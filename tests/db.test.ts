@@ -142,13 +142,15 @@ describe('booking creation & money math', () => {
   it('accepts blank optional fields but rejects malformed values', () => {
     // Every ticket field is optional: a fully blank booking must save.
     const blank = bookings.createBooking(
-      baseBooking({ party_name: '', truck_number: '', booking_date: '', freight_paise: 0 })
+      baseBooking({ party_name: '', truck_number: '', booking_date: '', freight_paise: 0, advance_paise: 500 })
     );
     expect(blank.id).toBeGreaterThan(0);
     expect(blank.party_name).toBe('');
     expect(blank.truck_number).toBe('');
     expect(blank.booking_date).toBe('');
     expect(blank.receipt_no).toMatch(/^TR-\d+$/); // numbering still automatic
+    expect(blank.paid_paise).toBe(500);
+    expect(payments.paymentsForBooking(blank.id)).toHaveLength(1); // advance row survived a blank date
 
     // Values that ARE entered must still be valid.
     expect(() => bookings.createBooking(baseBooking({ booking_date: '15/01/2026' }))).toThrow('date');
