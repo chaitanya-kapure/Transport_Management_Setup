@@ -128,7 +128,7 @@ def main():
 
     # ---------- address band ----------
     rr3 = runs(redm[:, 210:1400].sum(axis=1) > 800, 4)
-    out["address_band_rows_px"] = [int(v) for v in rr3]
+    out["address_band_rows_px"] = [[int(s), int(e)] for s, e in rr3]
     if rr3:
         ymid = (rr3[0][0] + rr3[-1][1]) // 2
         rowm = a[ymid]
