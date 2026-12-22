@@ -172,7 +172,7 @@ def main():
           f(m['address_band']['x2']), f(m['address_band']['y2'])]] +
         [[f'Black text band {i + 1}', '—', f(b['y']), '—', f(b['y2'])]
          for i, b in enumerate(m['header_black_text_bands'])]),
-    ))
+    )
     add('')
     add('Address band red rows (pixels / mm): y 359–373 → 45.53–47.31 mm and')
     add('y 391–405 → 50.10–51.37 mm.')
