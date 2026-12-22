@@ -218,6 +218,66 @@ describe('original ticket fields (schema v2)', () => {
   });
 });
 
+describe('ticket serial boxes L/W (schema v3)', () => {
+  it('migrated the L/W columns and their indexes', () => {
+    const cols = (getDb().prepare('PRAGMA table_info(bookings)').all() as { name: string }[]).map((c) => c.name);
+    expect(cols).toContain('l_value');
+    expect(cols).toContain('w_value');
+    const idx = (getDb().prepare("SELECT name FROM sqlite_master WHERE type='index'").all() as { name: string }[]).map(
+      (r) => r.name
+    );
+    expect(idx).toContain('idx_bookings_l');
+    expect(idx).toContain('idx_bookings_w');
+    const ver = (getDb().prepare('SELECT MAX(version) AS v FROM schema_migrations').get() as { v: number }).v;
+    expect(ver).toBeGreaterThanOrEqual(3);
+  });
+
+  it('stores L/W on create and update', () => {
+    const b = bookings.createBooking(baseBooking({ l_value: ' 15035 ', w_value: '15035.' }));
+    expect(b.l_value).toBe('15035');
+    expect(b.w_value).toBe('15035.');
+
+    const upd = bookings.updateBooking(b.id, {
+      booking_date: b.booking_date,
+      party_name: b.party_name,
+      truck_number: b.truck_number,
+      freight_paise: b.freight_paise,
+      l_value: 'L-2',
+      w_value: 'W-2',
+    });
+    expect(upd.l_value).toBe('L-2');
+    expect(upd.w_value).toBe('W-2');
+  });
+
+  it('searches by truck no, receipt no, L and W', () => {
+    const b = bookings.createBooking(
+      baseBooking({ truck_number: 'GJ01XY9876', l_value: 'L777', w_value: 'W888' })
+    );
+    const ids = (q: Parameters<typeof bookings.listBookings>[0]) =>
+      bookings.listBookings(q).items.map((x) => x.id);
+
+    expect(ids({ truck: 'GJ01' })).toContain(b.id);
+    expect(ids({ receipt_no: b.receipt_no })).toContain(b.id);
+    expect(ids({ l: 'L77' })).toContain(b.id);
+    expect(ids({ w: 'W88' })).toContain(b.id);
+    expect(bookings.listBookings({ l: 'no-such-L' }).total).toBe(0);
+  });
+});
+
+describe('verified ticket paper size (schema v4)', () => {
+  it('uses 254 x 190.5 mm with zero print margins', () => {
+    const s = settings.getSettings();
+    expect(s.paper_width_mm).toBeCloseTo(254, 1);
+    expect(s.paper_height_mm).toBeCloseTo(190.5, 1);
+    expect(s.margin_top_mm).toBe(0);
+    expect(s.margin_right_mm).toBe(0);
+    expect(s.margin_bottom_mm).toBe(0);
+    expect(s.margin_left_mm).toBe(0);
+    const ver = (getDb().prepare('SELECT MAX(version) AS v FROM schema_migrations').get() as { v: number }).v;
+    expect(ver).toBeGreaterThanOrEqual(4);
+  });
+});
+
 describe('payments', () => {
   it('supports partial payments and outstanding balance', () => {
     const b = bookings.createBooking(baseBooking({ freight_paise: 100000, advance_paise: 0 }));
