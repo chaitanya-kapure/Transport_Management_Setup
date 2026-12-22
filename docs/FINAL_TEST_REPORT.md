@@ -60,6 +60,7 @@ screenshot and reports console errors, failed loads and crashes.
 | `#/receipt/1` (both modes side by side) | ✅ + screenshot inspected |
 | `#/receipt/1?only=B` | ✅ + screenshot inspected |
 | `#/receipt/1?only=A` (PDF capture) | ✅ |
+| `#/bookings/new` (form) | ✅ + screenshot inspected (Back/Home, L/W fields) |
 
 ## 5. Ticket rendering and print modes
 
