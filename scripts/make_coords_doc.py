@@ -165,12 +165,13 @@ def main():
     add(table(
         ['Element', 'x (mm)', 'y (mm)', 'x2 (mm)', 'y2 (mm)'],
         [['Red header frame', '25.76', '10.27', '242.58', '51.37'],
-         ['Phone numbers (right column)', '199.32', '10.53', '242.71', '23.08'],
-         ['Red address band (text rows)', '25.76', '45.53', '242.58', '51.37'],
-         ['Black text: religious + court line rows', '—', '12.56', '—', '16.36'],
-         ['Black text: Hindi/English company name rows', '—', '17.88', '—', '26.51'],
-         ['Black text: tagline rows', '—', '31.71', '—', '31.83'],
-         ['Black text: address rows', '—', '35.39', '—', '45.02']],
+         ['Phone numbers (right column)',
+          f(m['rightcol_phones']['x']), f(m['rightcol_phones']['y']),
+          f(m['rightcol_phones']['x2']), f(m['rightcol_phones']['y2'])],
+         ['Red address band', f(m['address_band']['x']), f(m['address_band']['y']),
+          f(m['address_band']['x2']), f(m['address_band']['y2'])]] +
+        [[f'Black text band {i + 1}', '—', f(b['y']), '—', f(b['y2'])]
+         for i, b in enumerate(m['header_black_text_bands'])]),
     ))
     add('')
     add('Address band red rows (pixels / mm): y 359–373 → 45.53–47.31 mm and')
