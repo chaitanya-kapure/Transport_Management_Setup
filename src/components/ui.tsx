@@ -1,5 +1,6 @@
 import React from 'react';
-import { LucideIcon, Inbox } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Home, LucideIcon, Inbox, ArrowLeft } from 'lucide-react';
 
 // ---------- Buttons ----------
 
