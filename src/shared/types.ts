@@ -141,6 +141,10 @@ export interface BookingInput {
   receiver_name?: string;
   goods_marks?: string;
   rate_paise?: number;
+  /** Receipt header box "L" */
+  l_value?: string;
+  /** Receipt header box "W" */
+  w_value?: string;
   freight_paise: number;
   insurance_paise?: number;
   mandi_charges_paise?: number;
@@ -167,6 +171,10 @@ export interface BookingQuery {
   search?: string; // matches receipt_no / party / truck / driver
   from?: string; // yyyy-MM-dd
   to?: string; // yyyy-MM-dd
+  /** Exact/startsWith match on the ticket's "L" serial box */
+  l?: string;
+  /** Exact/startsWith match on the ticket's "W" serial box */
+  w?: string;
   payment_status?: PaymentStatus | '';
   includeArchived?: boolean;
   sort_by?: 'booking_date' | 'receipt_no' | 'party_name' | 'freight_paise' | 'commission_paise' | 'balance_paise';
