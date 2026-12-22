@@ -176,6 +176,10 @@ export default function ReceiptPreview() {
 
   const calib = readCalib(settings, device);
   const tplSettings = { ...settings, paper_width_mm: w, paper_height_mm: h };
+  // ?only=A|B shows a single mode (used by the verification harness and handy
+  // when the operator wants a bigger preview of one mode).
+  const onlyParam = searchParams.get('only');
+  const only: Mode | null = onlyParam === 'A' || onlyParam === 'B' ? onlyParam : null;
 
   return (
     <div className="min-h-full bg-slate-200">
