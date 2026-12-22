@@ -426,7 +426,6 @@ export default function NewBooking() {
         <Section title="1-2 · Truck & Date (ट्रक नं. · दिनांक)">
           <Field
             label="Truck Number — ट्रक नं."
-            required
             error={errors.truck_number}
             hint="Choose an existing truck or type a new number"
           >
