@@ -15,7 +15,7 @@
 | Production build (Vite + tsc) | ✅ PASS |
 | Full release pipeline `npm run dist` (typecheck → test → build → native prep → NSIS) | ✅ PASS — exit 0 |
 | Windows installer produced | ✅ `release\TransportManagementSetup.exe` — 88,894,961 bytes (84.8 MB), plus `latest.yml` and blockmap |
-| Dev-build startup/route smoke tests | ✅ 5/5 routes, 0 console errors |
+| Dev-build startup/route smoke tests | ✅ 6/6 routes, 0 console errors |
 | Packaged-app smoke test (`release\win-unpacked`, receipt route) | ✅ exit 0, `{"ok":true,"problems":[]}` |
 | Receipt PDF verification, Mode A | ✅ PASS |
 | Receipt PDF verification, Mode B | ✅ PASS |
