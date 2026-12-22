@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import { Spinner } from './components/ui';
 
+const Home = lazy(() => import('./pages/Home'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const NewBooking = lazy(() => import('./pages/NewBooking'));
 const AllBookings = lazy(() => import('./pages/AllBookings'));
@@ -24,7 +25,9 @@ export default function App() {
         <Route path="/print-test" element={<PrintTest />} />
 
         <Route element={<Layout />}>
-          <Route path="/" element={<Dashboard />} />
+          {/* Home = the two primary actions (new ticket / search tickets) */}
+          <Route path="/" element={<Home />} />
+          <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/bookings/new" element={<NewBooking />} />
           <Route path="/bookings" element={<AllBookings />} />
           <Route path="/bookings/:id/edit" element={<NewBooking />} />
