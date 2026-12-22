@@ -19,7 +19,7 @@ export default function Home() {
     'group flex min-h-[220px] flex-1 flex-col items-center justify-center gap-4 rounded-2xl border-2 bg-white px-8 py-10 text-center shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg focus:outline-none focus:ring-4';
 
   return (
-    <div className="flex min-h-[calc(100vh-6rem)] flex-col">
+    <div className="flex min-h-screen flex-col bg-slate-50 p-8">
       <div className="flex flex-1 flex-col justify-center">
         <div className="mx-auto w-full max-w-3xl">
           <div className="mb-8 text-center">
